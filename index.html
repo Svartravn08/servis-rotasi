@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Servis Rotası</title>
+<meta name="description" content="Düzenli saha servis ziyaretleri için aylık rota planlayıcı.">
+<meta name="theme-color" content="#0E6B5F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101614" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Servis Rotası">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* Layout idea: a field technician's route sheet — month summary on top, then one route card per working day, each with a timeline and a mini map. */
+:root{
+  --bg:#EEF2F0; --surface:#FFFFFF; --ink:#16201D; --muted:#5B6964; --line:#D5DDD9;
+  --primary:#0E6B5F; --primary-ink:#FFFFFF; --amber:#E9A514; --amber-soft:#FBEFD2; --amber-ink:#7A4E00;
+  --danger:#B42318; --danger-soft:#FDE7E4; --ok:#1B7A3E; --ok-soft:#E3F3E8; --soft:#F6F8F7;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101614; --surface:#18201E; --ink:#E5ECE9; --muted:#9BA9A4; --line:#2B3532;
+    --primary:#3DB3A1; --primary-ink:#06231F; --amber:#F2B53A; --amber-soft:#3A2E12; --amber-ink:#F6CF7C;
+    --danger:#FF8A7E; --danger-soft:#3B1D1A; --ok:#6FD39A; --ok-soft:#163222; --soft:#1E2725;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101614; --surface:#18201E; --ink:#E5ECE9; --muted:#9BA9A4; --line:#2B3532;
+  --primary:#3DB3A1; --primary-ink:#06231F; --amber:#F2B53A; --amber-soft:#3A2E12; --amber-ink:#F6CF7C;
+  --danger:#FF8A7E; --danger-soft:#3B1D1A; --ok:#6FD39A; --ok-soft:#163222; --soft:#1E2725;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.01em}
+.num,.time{font-variant-numeric:tabular-nums}
+a{color:var(--primary)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+main{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+.top-in,main{padding-left:max(16px,env(safe-area-inset-left))!important;padding-right:max(16px,env(safe-area-inset-right))!important}
+.top-in{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand-mark{width:30px;height:30px;border-radius:7px;background:var(--amber);display:grid;place-items:center}
+.brand h1{font-size:24px;font-weight:700}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok)} .dot.warn{background:var(--amber)}
+nav.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:10px;border:1px solid var(--line)}
+nav.tabs a{padding:6px 14px;border-radius:7px;text-decoration:none;color:var(--muted);font-weight:600}
+nav.tabs a.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+main{max-width:1100px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 auto}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#1d1400}
+.btn.ghost{background:transparent}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn.danger{color:var(--danger)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input[type=text],input[type=time],input[type=number],input[type=month],select,textarea{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.hint{font-size:13px;color:var(--muted)}
+.banner{background:var(--amber-soft);border:1px solid var(--amber);color:var(--ink);border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner b{color:var(--amber-ink)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font-family:var(--display);font-size:28px;font-weight:700}
+.stat.bad .v{color:var(--danger)}
+
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cell{min-width:0;overflow:hidden}
+.cell .sp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.cal .h{font-size:11px;text-transform:uppercase;color:var(--muted);text-align:center;letter-spacing:.06em;padding-bottom:2px}
+.cell{min-height:58px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--surface);font-size:12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left}
+.cell .d{font-weight:600;font-variant-numeric:tabular-nums}
+.cell.out{visibility:hidden}
+.cell.weekend{background:var(--soft);color:var(--muted);cursor:default}
+.cell.off{background:repeating-linear-gradient(135deg,var(--soft),var(--soft) 5px,var(--surface) 5px,var(--surface) 10px);color:var(--muted)}
+.cell.has{border-color:var(--primary)}
+.cell.late{border-color:var(--danger)}
+.cell .pill{align-self:flex-start;border-radius:999px;padding:0 6px;font-size:11px;font-weight:600;background:var(--primary);color:var(--primary-ink)}
+.cell.late .pill{background:var(--danger);color:#fff}
+.cell .sp{color:var(--muted);font-size:11px}
+.cell.alldone .pill{background:var(--ok);color:#fff}
+
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.day.late{border-color:var(--danger)}
+.day-h{display:flex;align-items:baseline;gap:8px;padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+.day-h h3{font-size:22px}
+.day-h .wd{color:var(--muted);font-weight:500}
+.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.chip.late{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.chip.amb{background:var(--amber-soft);color:var(--amber-ink);border-color:transparent}
+button.chip{cursor:pointer}
+.near{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.near li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--soft)}
+.near li.sug{border-color:var(--amber)}
+.near input{width:18px;height:18px;accent-color:var(--primary)}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.day-b{display:grid;grid-template-columns:1fr 96px;gap:10px;padding:10px 14px}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:58px 1fr;gap:8px;position:relative;padding:3px 0}
+.tl .t{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);text-align:right}
+.tl .e{font-size:14px}
+.tl li.stop .e{font-weight:600}
+.tl li.stop{padding:6px 0}
+.tl li.leg .e{font-size:12px;color:var(--muted)}
+.tl li.home .t{color:var(--ink);font-weight:700}
+.tl li.home.late .t,.tl li.home.late .e{color:var(--danger)}
+.stop-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mv.dur{max-width:132px}
+input.tin{width:58px;padding:1px 2px;border:1px dashed transparent;border-radius:6px;background:transparent;font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;min-width:0}
+input.tin:hover,input.tin:focus{border-color:var(--line);background:var(--soft);color:var(--ink)}
+input.tin.cust{color:var(--amber-ink);font-weight:700;background:var(--amber-soft)}
+input.tin{cursor:text}
+.tl li.home .t{display:flex;justify-content:flex-end;padding-right:4px}
+.dtog{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.dtog input{width:16px;height:16px;accent-color:var(--primary)}
+.cell.selin{box-shadow:inset 0 0 0 3px var(--primary)}.day.selin{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+.seltag{font-size:11px;font-weight:700;color:var(--primary-ink);background:var(--primary);border-radius:999px;padding:1px 7px}
+.selbar{flex-wrap:wrap;max-height:40vh;overflow:auto}.selbar .sel-days{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.selbar .dchip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 4px 3px 10px;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.35)}
+.selbar .dchip.in{background:var(--primary);color:var(--primary-ink);border-color:transparent}
+.selbar .dchip button{background:rgba(0,0,0,.2);color:inherit;border:0;border-radius:999px;width:22px;height:22px;cursor:pointer;font-weight:700}
+.selbar .dchip.sug{border-style:dashed}
+.ord{display:inline-flex;gap:2px}.ordb{width:24px;height:24px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;font-weight:700;line-height:1;padding:0;color:var(--ink)}
+.ordb:disabled{opacity:.3;cursor:default}.ordb:not(:disabled):hover{border-color:var(--primary);color:var(--primary)}
+li.stop.flashrow{background:var(--amber-soft);border-radius:8px}
+li.stop.dropbefore{box-shadow:inset 0 3px 0 var(--primary)}
+.daysug{border-top:1px dashed var(--line);background:var(--soft)}
+.daysug summary{cursor:pointer;list-style:none;padding:8px 14px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.daysug summary::-webkit-details-marker{display:none}
+.daysug .arr{display:inline-block;transition:transform .15s;color:var(--primary);font-size:14px}
+.daysug[open] .arr{transform:rotate(90deg)}
+.sugl{list-style:none;margin:0;padding:0 14px 8px;display:flex;flex-direction:column;gap:6px}
+.sugl li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.sugl li.near{border:2px solid var(--amber);background:var(--amber-soft)}
+.sugb{display:flex;gap:6px;flex-wrap:wrap}
+@media print{.daysug{display:none!important}}
+.beta{font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--amber-ink);background:var(--amber-soft);border:1px solid var(--amber);border-radius:999px;padding:2px 8px;white-space:nowrap}
+body.shared #fbBtn{display:none}
+.steps{display:flex;gap:6px}
+.stepb{flex:1;display:flex;flex-direction:column;gap:4px;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit}
+.stepb i{display:block;height:4px;border-radius:4px;background:var(--line)}.stepb.on i{background:var(--primary)}
+.stepb span{font-size:11px;color:var(--muted)}.stepb.cur span{color:var(--ink);font-weight:700}
+.stepb:disabled{cursor:default;opacity:.6}.stepb:not(:disabled):hover span{color:var(--primary)}
+.obopt{display:flex;flex-direction:column;gap:8px}.obopt button{text-align:left;justify-content:flex-start;padding:12px 14px}.obopt button small{display:block;font-weight:400;color:var(--muted)}
+@media (max-width:640px){.beta{display:none}#fbBtn{padding:4px 8px}#sync span:not(.dot){display:none}}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:10px 0 0;font-size:14px}.dl dt{color:var(--muted);font-size:13px}.dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.sect{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:10px}.sect summary{cursor:pointer;font-weight:600}
+.flist{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}.flist li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--soft)}
+.ficon{font-size:10px;font-weight:700;background:var(--primary);color:var(--primary-ink);border-radius:4px;padding:2px 5px}
+.formbtn{font-size:12px;font-weight:600;color:var(--primary);border:1px dashed var(--primary);border-radius:999px;padding:1px 8px;cursor:pointer;white-space:nowrap}
+.formbtn:has(.has){background:var(--ok-soft);color:var(--ok);border-style:solid;border-color:var(--ok)}
+#helpBtn{font-weight:800;width:30px;justify-content:center}
+@media print{.formbtn{display:none!important}}
+.navbtn{text-decoration:none;border-style:solid}
+.linkbtn{background:none;border:0;padding:0;color:var(--primary);text-decoration:underline;cursor:pointer;font:inherit}
+.hours{display:flex;flex-direction:column;gap:10px}
+.hours summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hours summary::-webkit-details-marker{display:none}
+.hours .grid2{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab td{padding:6px 4px;border-bottom:1px solid var(--line)}.dtab input[type=number]{width:90px}
+.mv.dur.custom{border-color:var(--amber);background:var(--amber-soft)}
+.stop-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--ok)}
+.stop.done .nm{text-decoration:line-through;color:var(--muted)}
+.mv{font-size:12px;padding:2px 4px;max-width:120px}
+.minimap{width:96px;height:96px;border-radius:8px;background:var(--soft);border:1px solid var(--line)}
+.day-f{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);margin-top:auto;flex-wrap:wrap}
+
+table.firms{width:100%;border-collapse:collapse;font-size:14px}
+table.firms th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.firms td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tw{overflow-x:auto}
+.loc-ok{color:var(--ok);font-size:13px}
+.loc-bad{color:var(--danger);font-size:13px;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.wdpick{display:flex;gap:6px;flex-wrap:wrap}
+.wdpick label{display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:13px}
+
+.ov{position:fixed;inset:0;background:rgba(10,16,14,.55);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.ov.open{display:flex}
+.modal{background:var(--surface);border-radius:14px;border:1px solid var(--line);width:min(560px,100%);padding:18px;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.warnlist{margin:0;padding-left:18px;color:var(--danger);font-size:14px}
+.plan-grid{display:flex;flex-direction:column;gap:16px}
+.rightcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.day{transition:box-shadow .15s,border-color .15s}
+.day.flash{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+@media (hover:hover){.day:hover{box-shadow:0 4px 14px rgba(0,0,0,.07)} table.firms tbody tr:hover td{background:var(--soft)} .cell.has:hover,.cell:not(.weekend):not(.out):hover{border-color:var(--amber)}}
+@media (min-width:1080px){
+  .top-in,main{max-width:1440px}
+  .plan-grid{display:grid;grid-template-columns:minmax(380px,430px) 1fr;gap:16px;align-items:start}
+  .plan-side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;border-radius:12px}
+  .plan-side .stats{grid-template-columns:repeat(3,1fr)}
+  .plan-side .stat .v{font-size:24px}
+  .plan-side .cell .hide-sm{display:none}
+  .plan-side .cell .sp{white-space:nowrap;font-size:10.5px}
+  .plan-side .cell{min-height:64px}
+  .days{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+  .modal{width:min(640px,100%)}
+}
+
+/* visit notes */
+.vn{margin-top:4px;width:100%}
+.vn summary{cursor:pointer;font-size:12px;color:var(--muted);list-style:none;display:inline-flex;gap:4px;align-items:center}
+.vn summary::-webkit-details-marker{display:none}
+.vn.has summary{color:var(--amber-ink);font-weight:600}
+.vn textarea{min-height:56px;margin-top:4px;font-family:var(--body);font-size:13px}
+.fnote{font-size:12px;color:var(--muted);width:100%}
+/* drag & drop planning */
+.pool{display:flex;flex-direction:column;gap:10px}
+.pool summary{cursor:pointer;font-family:var(--display);font-size:22px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
+.pool summary::-webkit-details-marker{display:none}
+.pool summary::after{content:"▾";margin-left:auto;color:var(--muted);font-size:16px}
+.pool:not([open]) summary::after{content:"▸"}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:grab;font-size:13px;font-weight:600;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.fchip:active{cursor:grabbing}
+.fchip .cnt{font-variant-numeric:tabular-nums;font-size:11px;padding:0 6px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.fchip.part{border-color:var(--amber)} .fchip.part .cnt{background:var(--amber-soft);color:var(--amber-ink);border-color:transparent}
+.fchip.full{opacity:.65} .fchip.full .cnt{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.fchip.sel{outline:3px solid var(--amber);outline-offset:1px}
+.fchip.extra{border-style:dashed}
+.chips.excl .fchip{opacity:.55;text-decoration:line-through}
+.inc-list{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.inc-list li label{display:flex;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);cursor:pointer}
+.inc-list li.off label{opacity:.55}
+.inc-list input{width:18px;height:18px;accent-color:var(--primary)}
+.cell.over,.day.over{outline:2px dashed var(--primary);outline-offset:2px}
+.cell.sug{box-shadow:inset 0 0 0 2px var(--amber)}
+.day.sug{border-color:var(--amber)}
+.sugtag{font-size:11px;font-weight:700;color:var(--amber-ink);background:var(--amber-soft);border-radius:999px;padding:1px 7px}
+.grip{cursor:grab;color:var(--muted);font-size:16px;line-height:1;padding:2px;user-select:none}
+.grip:active{cursor:grabbing}
+@media (hover:none){.grip{display:none}}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
+body.hassel .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+.selbar{width:min(620px,calc(100% - 24px));justify-content:space-between}
+.selbar .btn{background:transparent;color:var(--bg);border-color:rgba(255,255,255,.35)}
+.fwarn{border:1px solid var(--amber);background:var(--amber-soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.fwarn .it{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.fwarn .it b{color:var(--amber-ink)}
+@media (max-width:640px){
+  .day-b{grid-template-columns:1fr}
+  .minimap{width:100%;height:120px}
+  .cell{min-height:44px;padding:3px}
+  .cell .sp{display:none}
+  .brand h1{font-size:21px}
+  .hide-sm{display:none}
+}
+body.shared nav.tabs,body.shared #sync{display:none}
+@media print{
+  .top,nav.tabs,#sync,.banner,#pool,.hours,.fwarn,.selbar,.toast,.cal,.cal+.hint,.day-f,.mv,.ord,.grip,.vn summary,.dtog,select,button,.stats{display:none!important}
+  body{background:#fff;color:#000} main{max-width:none;padding:0!important}
+  .card,.day{border:1px solid #bbb;box-shadow:none;break-inside:avoid}
+  .plan-grid{display:block!important}.plan-side{position:static!important;max-height:none!important;overflow:visible!important}
+  .days{display:grid;grid-template-columns:1fr 1fr;gap:8px}.minimap{display:none}.day-b{grid-template-columns:1fr!important}
+  input.tin{border:0!important;background:none!important;color:#000!important}
+  a{color:#000;text-decoration:none}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d1400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg></div>
+    <h1>Servis Rotası</h1><span class="beta" title="Deneme sürümü">Deneme · <span id="appver"></span></span>
+  </div>
+  <button class="btn small" data-act="help" id="helpBtn" title="Tanıtım rehberi ve ipuçları" aria-label="Yardım">?</button>
+  <button class="btn small" data-act="feedback" id="fbBtn" title="Öneri, hata ya da soru gönderin">Geri bildirim</button>
+  <div class="sync" id="sync"><span class="dot"></span><span>Bu cihazda</span></div>
+  <nav class="tabs" aria-label="Bölümler">
+    <a href="#plan" data-v="plan">Plan</a>
+    <a href="#firmalar" data-v="firmalar">Firmalar</a>
+    <a href="#rehber" data-v="rehber">Rehber</a>
+    <a href="#ayarlar" data-v="ayarlar">Ayarlar</a>
+  </nav>
+</div></header>
+<main id="main"></main>
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<form name="geri-bildirim" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="geri-bildirim">
+  <input name="tur"><textarea name="mesaj"></textarea><input name="iletisim"><input name="surum"><input name="cihaz"><input name="ozet"><input name="bot-field">
+</form>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const toMin=s=>{const [h,m]=String(s||"0:0").split(":").map(Number);return h*60+(m||0)};
+const fmt=m=>{m=Math.round(m);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const TRD=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const TRDS=["Pz","Pt","Sa","Ça","Pe","Cu","Ct"];
+const TRM=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2600)}
+
+/* Fixed national holidays + 2026 religious holidays (others: mark on the calendar) */
+const FIXED_HOL=["01-01","04-23","05-01","05-19","07-15","08-30","10-29"];
+const EXTRA_HOL={"2026-03-20":1,"2026-03-21":1,"2026-03-22":1,"2026-05-27":1,"2026-05-28":1,"2026-05-29":1,"2026-05-30":1,
+  "2027-03-09":1,"2027-03-10":1,"2027-03-11":1,"2027-05-16":1,"2027-05-17":1,"2027-05-18":1,"2027-05-19":1}; // Diyanet takvimi; sonraki yıllar için bayramları takvimden işaretleyin
+const isHoliday=ds=>FIXED_HOL.includes(ds.slice(5))||!!EXTRA_HOL[ds];
+
+/* ---------- location parsing (coords, Google Maps URLs, Plus Codes) ---------- */
+const OLC="23456789CFGHJMPQRVWX", RES=[20,1,.05,.0025,.000125];
+function olcDecode(code){
+  code=code.toUpperCase().replace("+","").replace(/0+$/,"");
+  let lat=-90,lng=-180,r=20;
+  for(let i=0;i<Math.min(code.length,10);i+=2){
+    r=RES[i/2];
+    const a=OLC.indexOf(code[i]),b=OLC.indexOf(code[i+1]);
+    if(a<0||b<0)return null;
+    lat+=a*r; lng+=b*r;
+  }
+  return {lat:lat+r/2,lng:lng+r/2};
+}
+function olcEncode(lat,lng){
+  lat=Math.min(89.9999,Math.max(-90,lat))+90; lng=((lng+180)%360+360)%360;
+  let s="";
+  for(const r of RES){const a=Math.floor(lat/r),b=Math.floor(lng/r);lat-=a*r;lng-=b*r;s+=OLC[a]+OLC[b]}
+  return s.slice(0,8)+"+"+s.slice(8);
+}
+function olcRecover(short,ref){
+  const pos=short.indexOf("+"); const pad=8-pos;
+  const res=Math.pow(20,2-pad/2), half=res/2;
+  const full=olcEncode(ref.lat,ref.lng).slice(0,pad)+short.toUpperCase();
+  const c=olcDecode(full); if(!c)return null;
+  if(ref.lat+half<c.lat&&c.lat-res>=-90)c.lat-=res; else if(ref.lat-half>c.lat&&c.lat+res<=90)c.lat+=res;
+  if(ref.lng+half<c.lng)c.lng-=res; else if(ref.lng-half>c.lng)c.lng+=res;
+  return c;
+}
+function parseLoc(raw,ref){
+  const s=String(raw||"").trim();
+  if(!s)return {err:"Konum boş"};
+  let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/); if(m)return ok(+m[1],+m[2]);
+  m=s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/); if(m)return ok(+m[1],+m[2]);
+  m=s.match(/[?&](?:q|query|ll|sll|destination|daddr|saddr|coordinate|center)=(-?\d+\.\d+)(?:,|%2C)\s*\+?(-?\d+\.\d+)/i); if(m)return ok(+m[1],+m[2]);
+  m=s.match(/[?&]latitude=(-?\d+\.\d+).*?[?&]longitude=(-?\d+\.\d+)/i); if(m)return ok(+m[1],+m[2]);
+  m=s.match(/\/search\/(-?\d+\.\d+),\+?\s*(-?\d+\.\d+)/); if(m)return ok(+m[1],+m[2]);
+  if(/maps\.apple(\.com)?\/p\/|maps\.apple\/p\//i.test(s))return {err:"Apple Haritalar kısa linki okunamıyor. Apple Haritalar'da yere uzun basıp iğne bırakın, aşağı kaydırıp koordinatı (ör. 38.4210, 27.5390) kopyalayın ve buraya yapıştırın."};
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(s))return {err:"Kısa harita linki okunamıyor. Linki açın, yere uzun basıp çıkan koordinatı (ör. 38.4210, 27.5390) buraya yapıştırın."};
+  m=s.match(/(-?\d{1,2}[.,]\d{3,})\s*[,;\s]\s*(-?\d{1,3}[.,]\d{3,})/); if(m)return ok(+m[1].replace(",","."),+m[2].replace(",","."));
+  m=s.match(/\b([23456789CFGHJMPQRVWX]{8}\+[23456789CFGHJMPQRVWX]{2,3})\b/i); if(m){const c=olcDecode(m[1]);if(c)return ok(c.lat,c.lng)}
+  m=s.match(/\b([23456789CFGHJMPQRVWX]{4,6}\+[23456789CFGHJMPQRVWX]{2,3})\b/i);
+  if(m){ if(!ref)return {err:"Kısa Plus Code için önce Ayarlar'dan ofis konumunu girin."}; const c=olcRecover(m[1],ref); if(c)return ok(c.lat,c.lng)}
+  return {err:"Tanınmadı. Koordinat (38.42, 27.53), Plus Code (CG8V+M3) ya da uzun Google Haritalar linki girin."};
+  function ok(lat,lng){ if(Math.abs(lat)>90||Math.abs(lng)>180)return {err:"Koordinat geçersiz"}; return {lat:+lat.toFixed(6),lng:+lng.toFixed(6)} }
+}
+
+/* ---------- state ---------- */
+const DEMO={demo:true,v:1,
+  settings:{home:{raw:"38.4650, 27.1209",lat:38.465,lng:27.1209},office:{raw:"38.4327, 27.2231",lat:38.4327,lng:27.2231},
+    viaOffice:true,officeArrive:"09:00",officeLeave:"10:00",homeBy:"18:00",visitMin:120,roadFactor:1.3,weekdays:[1,2,3,4,5]},
+  firms:[
+    ["Örnek · Çiğli Ambalaj","38.4861, 27.0320",1],["Örnek · Çiğli Gıda","38.4971, 27.0440",1],["Örnek · Gaziemir Tekstil","38.3356, 27.1194",2],
+    ["Örnek · Havalimanı","38.2943, 27.1559",1],["Örnek · Kemalpaşa Prefabrik","38.4606, 27.3314",1],["Örnek · Turgutlu Gıda","38.4210, 27.5390",1],
+    ["Örnek · Manisa OSB A","38.6213, 27.3429",4],["Örnek · Manisa OSB B","38.6162, 27.3573",1],["Örnek · Akhisar Yem","38.8970, 27.7526",1],
+    ["Örnek · Torbalı Fabrika","38.2032, 27.3505",1]
+  ].map(([name,raw,freq])=>{const p=parseLoc(raw);return {id:uid(),name,raw,lat:p.lat,lng:p.lng,freq,visitMin:null,note:""}}),
+  offDays:{}, plans:{}, month:null};
+let S=null;
+function fresh(){const d=JSON.parse(JSON.stringify(DEMO));const n=new Date();n.setMonth(n.getMonth()+1);d.month=ymd(n).slice(0,7);return d}
+try{const l=localStorage.getItem("servisRotasi.v1");if(l)S=JSON.parse(l)}catch(e){}
+if(!S||!S.settings)S=fresh();
+norm();
+
+function norm(){if(S.settings){if(!S.settings.lastLeave)S.settings.lastLeave="17:00";if(!S.settings.limitMode)S.settings.limitMode="leave"}if(!S.month)S.month=fresh().month;if(!S.extras)S.extras={};if(!S.offDays)S.offDays={};if(!S.plans)S.plans={};S.firms.forEach(f=>{if(!Array.isArray(f.history))f.history=[]})}
+/* ---------- persistence: this device (localStorage) + manual backup ---------- */
+let storageOk=true;
+function setSync(mode,txt){const el=$("#sync");if(el)el.innerHTML=`<span class="dot ${mode==="ok"?"on":mode==="warn"?"warn":""}"></span><span>${esc(txt)}</span>`}
+function save(){
+  try{localStorage.setItem("servisRotasi.v1",JSON.stringify(S));storageOk=true;syncLabel()}
+  catch(e){storageOk=false;setSync("warn","Kaydedilemedi – depolama dolu ya da kapalı")}
+}
+function syncLabel(){
+  if(!storageOk)return;
+  const b=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
+  if(b===null&&!S.demo&&S.firms.length)setSync("warn","Bu cihazda · yedek alınmadı");
+  else if(b!==null&&b>30)setSync("warn","Bu cihazda · son yedek "+b+" gün önce");
+  else setSync("ok","Bu cihazda kayıtlı");
+}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+function downloadFile(name,data,type){
+  const blob=data instanceof Blob?data:new Blob([data],{type});
+  const url=URL.createObjectURL(blob); const a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function shareOrDownload(name,data,type){
+  const file=new File([data],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){
+    try{await navigator.share({files:[file],title:name});return true}catch(e){if(e&&e.name==="AbortError")return false}
+  }
+  downloadFile(name,data,type);return true;
+}
+async function backup(){
+  S.lastBackup=Date.now(); save();
+  let files=[]; const withForms=!$("#bk-forms")||$("#bk-forms").checked;
+  if(withForms){try{files=await Promise.all((await formsAll()).map(async r=>({...r,blob:undefined,data:await blobToDataURL(r.blob)})))}catch(e){files=[]}}
+  const ok=await shareOrDownload(`servis-rotasi-yedek-${todayStr()}.json`,JSON.stringify({app:"servis-rotasi",v:2,state:S,files}),"application/json");
+  if(ok)toast("Yedek hazır – güvenli bir yere kaydedin");
+}
+function restore(file){
+  const r=new FileReader();
+  r.onload=async()=>{try{const j=JSON.parse(r.result);const st=j.state||j;if(!st.settings||!Array.isArray(st.firms))throw 0;S=st;norm();save();
+    let nf=0; if(Array.isArray(j.files)){for(const x of j.files){try{const blob=await (await fetch(x.data)).blob();await formsPut({...x,data:undefined,blob});nf++}catch(e){}}}
+    render();toast(`Yedek yüklendi · ${S.firms.length} firma${nf?` · ${nf} servis formu`:""}`)}catch(e){toast("Bu dosya bir Servis Rotası yedeği değil")}};
+  r.readAsText(file);
+}
+/* install prompt */
+let installEvt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;render()});
+window.addEventListener("appinstalled",()=>{installEvt=null;toast("Uygulama ana ekrana eklendi");render()});
+const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function installBanner(){
+  if(isStandalone()||S.hideInstall)return "";
+  if(installEvt)return `<div class="banner"><div class="grow"><b>Telefona kurun.</b> Ana ekrandan tek dokunuşla açılır, internet yokken de çalışır.</div><button class="btn small amber" data-act="install">Uygulamayı yükle</button><button class="btn small ghost" data-act="hideInstall">Kapat</button></div>`;
+  if(isIOS())return `<div class="banner"><div class="grow"><b>iPhone'a kurmak için:</b> Safari'de alttaki Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokunun.</div><button class="btn small ghost" data-act="hideInstall">Kapat</button></div>`;
+  return "";
+}
+/* service worker + update notice */
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      reg.addEventListener("updatefound",()=>{const nw=reg.installing;nw&&nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller){showUpdate(nw)}})});
+    }).catch(()=>{});
+    let reloaded=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;location.reload()});
+  });
+}
+let waitingSW=null;
+function showUpdate(sw){waitingSW=sw;render()}
+function updateBanner(){return waitingSW?`<div class="banner"><div class="grow"><b>Yeni sürüm hazır.</b></div><button class="btn small primary" data-act="applyUpdate">Güncelle</button></div>`:""}
+/* geolocation */
+function useMyLocation(targetId){
+  if(!navigator.geolocation){toast("Bu cihaz konum vermiyor");return}
+  toast("Konum alınıyor…");
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const el=document.getElementById(targetId); if(!el)return;
+    el.value=pos.coords.latitude.toFixed(6)+", "+pos.coords.longitude.toFixed(6);
+    el.dispatchEvent(new Event("input",{bubbles:true}));
+    toast(`Konum alındı (±${Math.round(pos.coords.accuracy)} m)`);
+  },err=>{toast(err.code===1?"Konum izni verilmedi. Telefon ayarlarından izin verin.":"Konum alınamadı, açık alanda tekrar deneyin.")},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+
+
+/* ---------- travel model ---------- */
+function km(a,b){const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function tt(a,b){const d=km(a,b)*(S.settings.roadFactor||1.3);if(d<.3)return 5;const sp=d<3?20:d<25?40:d<80?65:80;return Math.ceil((d/sp*60+5)/5)*5}
+const firmById=id=>S.firms.find(f=>f.id===id)||(S.extras||{})[id];
+const todayStr=()=>ymd(new Date());
+const daysBetween=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+function lastInfo(f){const h=(f.history||[]).filter(d=>d<=todayStr()).sort();const last=h[h.length-1];if(!last)return {txt:"Kayıt yok",cls:"",last:null};const ago=daysBetween(last,todayStr());const lim=Math.round(31/(f.freq||1));return {last,ago,txt:last.split("-").reverse().join(".")+" · "+(ago===0?"bugün":ago+" gün önce"),cls:ago>lim+7?"late":ago>lim?"warn":"ok"}}
+function plannedDay(fid){const P=S.plans[S.month];if(!P)return null;return Object.keys(P.days).sort().find(d=>P.days[d].includes(fid))||null}
+const hasLoc=p=>p&&typeof p.lat==="number"&&typeof p.lng==="number";
+const visitLen=f=>(f.visitMin||S.settings.visitMin||120);
+function startPoint(){return S.settings.viaOffice?S.settings.office:S.settings.home}
+const limitMode=()=>S.settings.limitMode==="home"?"home":"leave";
+const limitMin=()=>limitMode()==="home"?toMin(S.settings.homeBy):toMin(S.settings.lastLeave||"17:00");
+const limitTime=()=>limitMode()==="home"?S.settings.homeBy:(S.settings.lastLeave||"17:00");
+const limitWord=()=>limitMode()==="home"?"eve dönüş":"son firmadan çıkış";
+function normTime(v){v=String(v||"").trim().replace(/[.,\s]/g,":");let h,m;const a=v.match(/^(\d{1,2}):(\d{1,2})$/);if(a){h=+a[1];m=+a[2]}else if(/^\d{3,4}$/.test(v)){h=+v.slice(0,-2);m=+v.slice(-2)}else if(/^\d{1,2}$/.test(v)){h=+v;m=0}else return null;if(h>23||m>59)return null;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}
+function dayCfg(ds){const st=S.settings;const P=ds&&S.plans[ds.slice(0,7)];const o=(P&&P.dayset&&P.dayset[ds])||{};
+  const direct=o.direct!==undefined?!!o.direct:!st.viaOffice;
+  const directLeave=o.directLeave||st.directLeave||(st.viaOffice?"08:30":st.officeLeave);
+  return {officeArrive:o.officeArrive||st.officeArrive,officeLeave:o.officeLeave||st.officeLeave,limitTime:o.limitTime||limitTime(),direct,directLeave,
+    startP:direct?st.home:st.office,startT:direct?directLeave:(o.officeLeave||st.officeLeave),custom:Object.keys(o).length>0}}
+function visitDur(id,f,ds){const P=ds&&S.plans[ds.slice(0,7)];const o=P&&P.dur&&P.dur[ds+"|"+id];return o||visitLen(f)}
+function sched(ids,ds){
+  const st=S.settings, home=st.home;
+  const cfg=dayCfg(ds); const start=cfg.startP; let t=toMin(cfg.startT), prev=start; const stops=[];
+  for(const id of ids){const f=firmById(id);if(!f||!hasLoc(f))continue;const leg=tt(prev,f);const arr=t+leg;const dur=visitDur(id,f,ds);const dep=arr+dur;stops.push({id,f,leg,depPrev:t,arr,dep,dur,custom:dur!==visitLen(f)});t=dep;prev=f}
+  const back=tt(prev,home); const lastDep=t; const end=t+back;
+  const metric=limitMode()==="home"?end:lastDep;
+  return {stops,back,end,lastDep,late:stops.length>0&&metric>toMin(cfg.limitTime),limit:cfg.limitTime,start,direct:cfg.direct};
+}
+const endOf=(ids,ds)=>sched(ids,ds).end;
+function perms(a){if(a.length<=1)return[a];const out=[];a.forEach((x,i)=>perms(a.slice(0,i).concat(a.slice(i+1))).forEach(p=>out.push([x].concat(p))));return out}
+// keep a manually ordered day as it is; new stops go to the cheapest gap
+function isLocked(ds){const P=ds&&S.plans[ds.slice(0,7)];return !!(P&&P.lock&&P.lock[ds])}
+function insertBest(ids,fid,ds){let best=null;for(let i=0;i<=ids.length;i++){const t=ids.slice(0,i).concat(fid,ids.slice(i));const e=endOf(t,ds);if(!best||e<best.e)best={t,e}}return best.t}
+function arrange(ds,ids,added){ if(isLocked(ds)){ if(added!==undefined){const rest=ids.filter(x=>x!==added);return insertBest(rest,added,ds)} return ids.slice() } return bestOrder(ids,ds) }
+function bestOrder(ids,ds){
+  if(ids.length<=1)return ids.slice();
+  if(ids.length<=6){let best=null,be=1e9;for(const p of perms(ids)){const e=endOf(p,ds);if(e<be){be=e;best=p}}return best}
+  const left=ids.slice(),out=[];let cur=dayCfg(ds).startP;
+  while(left.length){left.sort((a,b)=>tt(cur,firmById(a))-tt(cur,firmById(b)));const n=left.shift();out.push(n);cur=firmById(n)}
+  return out;
+}
+
+/* ---------- planner ---------- */
+function monthStart(month){return (S.planStart&&S.planStart[month])||month+"-01"}
+function monthLast(month){const [y,m]=month.split("-").map(Number);return ymd(new Date(y,m,0))}
+function workDays(month){
+  const [y,m]=month.split("-").map(Number); const out=[];
+  for(let d=new Date(y,m-1,1);d.getMonth()===m-1;d.setDate(d.getDate()+1)){
+    const ds=ymd(d); if(S.settings.weekdays.includes(d.getDay())&&!isHoliday(ds)&&!S.offDays[ds])out.push(ds);
+  }
+  return out;
+}
+function generate(){
+  const st=S.settings;
+  if(!hasLoc(st.home)||(st.viaOffice&&!hasLoc(st.office))){toast("Önce Ayarlar'dan ev ve ofis konumunu girin");location.hash="#ayarlar";return}
+  const fixed={}, taken={};
+  for(const x of Object.values(S.extras||{})){ if(x.date&&x.date.slice(0,7)===S.month){ const w=(x.withFirms||[]).filter(id=>S.firms.some(f=>f.id===id)); fixed[x.date]=(fixed[x.date]||[]).concat(x.id,w); w.forEach(id=>taken[id]=(taken[id]||0)+1) } }
+  const st0=monthStart(S.month);
+  const W=workDays(S.month).filter(d=>!fixed[d]&&d>=st0);
+  if(!W.length&&!Object.keys(fixed).length){toast(st0>S.month+"-01"?"Başlangıç tarihinden sonra çalışma günü yok":"Bu ayda çalışma günü yok");return}
+  const nb=Math.max(1,Math.min(4,W.length));
+  const buckets=[];for(let i=0;i<nb;i++)buckets.push(W.slice(Math.round(i*W.length/nb),Math.round((i+1)*W.length/nb)));
+  // visits with allowed buckets
+  const visits=[];
+  for(const f of S.firms){ if(!hasLoc(f)||isExcluded(f))continue; const fq=Math.max(1,Math.min(4,f.freq||1));
+    for(let k=0;k<fq;k++){if(k<(taken[f.id]||0))continue;let set;
+      if(fq===1)set=[...Array(nb).keys()];
+      else{const per=nb/fq;set=[];for(let b=Math.floor(k*per);b<Math.max(Math.floor(k*per)+1,Math.floor((k+1)*per));b++)set.push(Math.min(nb-1,b))}
+      visits.push({key:f.id+"#"+k,fid:f.id,set});
+    }}
+  const limit=limitMin();
+  const inter=(a,b)=>a.filter(x=>b.includes(x));
+  // ---- build day routes region by region ----
+  // 1) nearest firms are merged first (same area → same day), 2) local search keeps days compact,
+  // 3) several randomized runs; the plan with fewest days, least driving and tightest areas wins.
+  const O=startPoint(), H=st.home;
+  const kmC={}; const dist=(x,y)=>{const k=x<y?x+"|"+y:y+"|"+x; return kmC[k]??(kmC[k]=km(firmById(x),firmById(y)))};
+  const rc={};
+  const tryRoute=vs=>{ const fids=vs.map(x=>x.fid); if(new Set(fids).size!==fids.length)return null;
+    const set=vs.reduce((a,x)=>inter(a,x.set),[...Array(nb).keys()]); if(!set.length)return null;
+    const key=fids.slice().sort().join(",");
+    let base=rc[key]; if(base===undefined){ const ids=bestOrder(fids); const s=sched(ids);
+      const drive=s.stops.reduce((a,x)=>a+x.leg,0)+s.back;
+      // detour: extra driving compared with going only to the farthest stop of the day (stops on the way cost little)
+      const solo=Math.max(...fids.map(id=>{const f=firmById(id);return tt(O,f)+tt(f,H)}));
+      let kmspan=0; for(let i=0;i<fids.length;i++)for(let j=i+1;j<fids.length;j++)kmspan=Math.max(kmspan,dist(fids[i],fids[j]));
+      base=rc[key]=(s.late&&fids.length>1)?null:{ids,drive,spread:Math.max(0,drive-solo),kmspan}; }
+    if(!base)return null;
+    return {v:vs,set,ids:base.ids,drive:base.drive,spread:base.spread,kmspan:base.kmspan}; };
+  const DAY=90, SPREAD=2.5; // a field day "costs" 90 min; every minute of detour off the main route counts 1.5 extra
+  const rcost=r=>r?r.drive+DAY+SPREAD*r.spread+0.8*r.kmspan:0;
+  const pairs0=[];
+  for(let i=0;i<visits.length;i++)for(let j=i+1;j<visits.length;j++){
+    const a=visits[i],b=visits[j]; if(a.fid===b.fid||!inter(a.set,b.set).length)continue;
+    const fa=firmById(a.fid),fb=firmById(b.fid);
+    const sv=Math.max(tt(fa,H)+tt(O,fb)-tt(fa,fb), tt(fb,H)+tt(O,fa)-tt(fb,fa));
+    pairs0.push({a,b,sv,d:dist(a.fid,b.fid)});
+  }
+  let rnd=12345; const rand=()=>(rnd=(rnd*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  const costAll=rs=>rs.reduce((a,r)=>a+rcost(r),0);
+  function improve(routes){
+    let improved=true, guard=0;
+    while(improved&&guard++<80){ improved=false;
+      for(let i=0;i<routes.length&&!improved;i++)for(let a=0;!improved&&routes[i]&&a<routes[i].v.length;a++){
+        const A=routes[i], va=A.v[a]; const rest=A.v.filter(x=>x!==va); const nA=rest.length?tryRoute(rest):null; if(rest.length&&!nA)continue;
+        for(let j=0;j<routes.length&&!improved;j++){ if(i===j)continue; const B=routes[j];
+          const nB=tryRoute(B.v.concat(va));
+          if(nB){
+            if(rcost(nA)+rcost(nB)<rcost(A)+rcost(B)-1){routes[i]=nA;routes[j]=nB;routes=routes.filter(Boolean);improved=true;break}
+            if(nA){for(let k=0;k<routes.length;k++){ if(k===i||k===j)continue; const C=routes[k]; const nC=tryRoute(C.v.concat(nA.v)); if(!nC)continue;
+              if(rcost(nB)+rcost(nC)<rcost(A)+rcost(B)+rcost(C)-1){routes[i]=null;routes[j]=nB;routes[k]=nC;routes=routes.filter(Boolean);improved=true;break}}}
+            if(improved)break;
+          }
+          for(let b=0;b<B.v.length;b++){ const vb=B.v[b];
+            const sA=tryRoute(A.v.map(x=>x===va?vb:x)); if(!sA)continue; const sB=tryRoute(B.v.map(x=>x===vb?va:x)); if(!sB)continue;
+            if(rcost(sA)+rcost(sB)<rcost(A)+rcost(B)-1){routes[i]=sA;routes[j]=sB;improved=true;break}
+          }
+        }
+      }
+    }
+    return routes;
+  }
+  function build(noise){
+    let routes=visits.map(v=>tryRoute([v]));
+    const pairs=pairs0.map(p=>({...p,k:p.d*(1+noise*(rand()-.5))-p.sv*0.02})).sort((x,y)=>x.k-y.k);
+    const own=new Map(); routes.forEach(r=>own.set(r.v[0],r));
+    for(const p of pairs){ const ra=own.get(p.a), rb=own.get(p.b); if(ra===rb)continue;
+      const m=tryRoute(ra.v.concat(rb.v)); if(!m)continue;
+      routes=routes.filter(r=>r!==ra&&r!==rb); routes.push(m); m.v.forEach(v=>own.set(v,m)); }
+    return improve(routes);
+  }
+  // ruin & recreate: take a random group of nearby visits out and put them back in the best places
+  function recreate(routes){
+    const all=routes.flatMap(r=>r.v); if(all.length<3)return routes;
+    const seed=all[Math.floor(rand()*all.length)]; const k=3+Math.floor(rand()*4);
+    const out=all.slice().sort((x,y)=>dist(seed.fid,x.fid)-dist(seed.fid,y.fid)).slice(0,k);
+    let rs=[]; for(const r of routes){const keep=r.v.filter(v=>!out.includes(v)); if(!keep.length)continue; const nr=keep.length===r.v.length?r:tryRoute(keep); if(!nr)return routes; rs.push(nr)}
+    out.sort(()=>rand()-.5);
+    for(const v of out){ let best=null;
+      for(let i=0;i<rs.length;i++){const n=tryRoute(rs[i].v.concat(v)); if(!n)continue; const dc=rcost(n)-rcost(rs[i]); if(!best||dc<best.dc)best={i,n,dc}}
+      const solo=tryRoute([v]); if(!best||rcost(solo)<best.dc)rs.push(solo); else rs[best.i]=best.n; }
+    return improve(rs);
+  }
+  const t0=Date.now();
+  let routes=build(0), bestC=costAll(routes);
+  for(let run=1;run<6&&Date.now()-t0<500;run++){const rs=build(0.6);const c=costAll(rs);if(c<bestC){bestC=c;routes=rs}}
+  for(let it=0;it<400&&Date.now()-t0<1400;it++){const rs=recreate(routes.slice());const c=costAll(rs);if(c<bestC-0.5){bestC=c;routes=rs}}
+  // assign routes to buckets
+  const load=Array(nb).fill(0), byB=[...Array(nb)].map(()=>[]);
+  routes.sort((a,b)=>a.set.length-b.set.length);
+  for(const r of routes){let b=r.set[0];for(const x of r.set)if(load[x]/buckets[x].length<load[b]/buckets[b].length)b=x;load[b]++;byB[b].push(r)}
+  const days={}; const warn=[];
+  for(const d in fixed)days[d]=bestOrder([...new Set(fixed[d])]);
+  const ang=r=>{const fs=r.ids.map(firmById);const la=fs.reduce((a,f)=>a+f.lat,0)/fs.length,lo=fs.reduce((a,f)=>a+f.lng,0)/fs.length;return Math.atan2(la-startPoint().lat,lo-startPoint().lng)};
+  const free=W.slice();
+  byB.forEach((rs,b)=>{
+    rs.sort((x,y)=>ang(x)-ang(y));
+    const D=buckets[b], R=rs.length;
+    rs.forEach((r,i)=>{
+      let target=R>=D.length?D[i]:D[R===1?0:Math.round(i*(D.length-1)/(R-1))];
+      if(!target||days[target]){target=free.find(d=>!days[d]&&buckets[b].includes(d))||free.find(d=>!days[d])}
+      if(!target){warn.push(r.ids.map(id=>firmById(id).name).join(", "));return}
+      days[target]=r.ids.slice();
+    });
+  });
+  const prev=S.plans[S.month]||{}; const keep=o=>{const r={};for(const k in (o||{})){const [d,id]=k.split("|");if(days[d]&&days[d].includes(id))r[k]=o[k]}return r};
+  const lock={}; for(const d in (prev.lock||{})){const a=(prev.days||{})[d]||[],b=days[d]||[];if(a.length&&a.length===b.length&&a.every(x=>b.includes(x))){days[d]=a.slice();lock[d]=1}}
+  S.plans[S.month]={generatedAt:Date.now(),days,lock,done:keep(prev.done),notes:keep(prev.notes),dur:keep(prev.dur),dayset:prev.dayset||{},unplaced:warn};
+  for(const d in days){if(prev.dayset&&prev.dayset[d]&&!lock[d])days[d]=bestOrder(days[d],d)}
+  save(); render(); toast("Plan oluşturuldu");
+}
+
+/* ---------- views ---------- */
+let view="plan";
+let SHARED=false;
+function setView(){
+  if((location.hash||"").startsWith("#paylasim=")){SHARED=true;showShared();return}
+  if(SHARED){SHARED=false;document.body.classList.remove("shared");}
+  view=(location.hash||"#plan").slice(1);if(!["plan","firmalar","rehber","ayarlar"].includes(view))view="plan";document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("active",a.dataset.v===view));render()}
+window.addEventListener("hashchange",setView);
+
+function render(){
+  if(SHARED)return;
+  const m=$("#main");
+  const demoBanner=S.demo?`<div class="banner"><div class="grow"><b>Örnek verilerle açıldı.</b> Firmalar ve konumlar örnektir. Kendi listenizi girmek için örnekleri temizleyin ya da Excel'den yapıştırın.</div><button class="btn small" data-act="clearDemo">Örnekleri temizle</button><button class="btn small amber" data-act="import">Excel'den yapıştır</button></div>`:"";
+  const top=updateBanner()+installBanner()+demoBanner;
+  if(view==="plan"){m.innerHTML=top+planView();markFormCounts()}
+  else if(view==="firmalar")m.innerHTML=top+firmsView();
+  else if(view==="rehber"){m.innerHTML=top+directoryView();fillDirectoryForms()}
+  else {m.innerHTML=top+settingsView();(async()=>{try{const L=await formsAll();const t=L.reduce((a,x)=>a+x.size,0);const el=$("#bk-size");if(el)el.textContent=L.length?`(${L.length} form, ${fmtSize(t)})`:"(henüz form yok)"}catch(e){}})()}
+  selbar(); markSuggestions();
+  syncLabel();
+}
+
+function planView(){
+  const P=S.plans[S.month]; const [y,mo]=S.month.split("-").map(Number);
+  const st0=monthStart(S.month); const W=workDays(S.month).filter(d=>d>=st0); const located=S.firms.filter(f=>hasLoc(f)&&!isExcluded(f));
+  const nVisits=located.reduce((a,f)=>a+(f.freq||1),0);
+  let head=`<section class="card"><div class="row">
+    <h2 class="grow" style="font-size:28px">${TRM[mo-1]} ${y}</h2>
+    <div class="f">Ay<div class="row" style="gap:4px;flex-wrap:nowrap">
+      <button class="btn small" data-act="monPrev" aria-label="Önceki ay">‹</button>
+      <select id="monSel" aria-label="Ay">${TRM.map((n,i)=>`<option value="${i+1}" ${i+1===mo?"selected":""}>${n}</option>`).join("")}</select>
+      <select id="yearSel" aria-label="Yıl">${(()=>{const cy=new Date().getFullYear();const ys=new Set();for(let k=cy-1;k<=cy+5;k++)ys.add(k);ys.add(y);return [...ys].sort().map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")})()}</select>
+      <button class="btn small" data-act="monNext" aria-label="Sonraki ay">›</button></div></div>
+    <label class="f" for="pstart">Başlangıç günü<input type="date" id="pstart" min="${S.month}-01" max="${monthLast(S.month)}" value="${st0}"></label>
+    <button class="btn amber" data-act="addExtra">Gidilecek yer ekle</button>
+    <button class="btn" data-act="pickExclude" title="Otomatik plana alınacak firmaları seçin">Firma seçimi <span class="num" style="color:var(--muted)">${S.firms.filter(f=>hasLoc(f)&&!isExcluded(f)).length}/${S.firms.filter(hasLoc).length}</span></button>
+    <button class="btn primary" data-act="gen">${P?"Planı yeniden oluştur":"Planı oluştur"}</button>
+    ${P?`<button class="btn danger ghost" data-act="clearPlan">Planı temizle</button>`:""}
+  </div>
+  ${st0>S.month+"-01"?`<p class="hint" style="margin:8px 0 0">Plan <b>${st0.split("-").reverse().join(".")}</b> tarihinden itibaren yapılır; önceki günlere ziyaret konmaz.</p>`:""}`;
+  if(!P){
+    return head+`<p class="hint" style="margin:12px 0 0">${located.length} firma, ${nVisits} ziyaret, ${W.length} çalışma günü. Takvimde bir güne dokunarak izin veya tatil olarak işaretleyebilirsiniz. Sonra “Planı oluştur” ile otomatik plan yapın ya da firmaları kendiniz yerleştirin.</p>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="manualPlan">Elle planla (sürükle-bırak)</button></div>${calendar(null)}</section>`;
+  }
+  const dates=Object.keys(P.days).sort();
+  let late=0,drive=0,doneN=0,totalN=0;
+  const cards=dates.map(ds=>{const s=sched(P.days[ds],ds);if(s.late)late++;drive+=s.stops.reduce((a,x)=>a+x.leg,0)+s.back;totalN+=s.stops.length;s.stops.forEach(x=>{if(P.done[ds+"|"+x.id])doneN++});return dayCard(ds,s,P)}).join("");
+  const spare=W.filter(d=>!P.days[d]).length;
+  const missing=S.firms.filter(f=>!hasLoc(f)).length;
+  head+=`<div class="stats" style="margin-top:12px">
+    <div class="stat"><div class="k">Ziyaret</div><div class="v num">${totalN}</div></div>
+    <div class="stat"><div class="k">Saha günü</div><div class="v num">${dates.length}</div></div>
+    <div class="stat"><div class="k">Yedek gün</div><div class="v num">${spare}</div></div>
+    <div class="stat"><div class="k">Toplam yol</div><div class="v num">${Math.round(drive/60)} sa</div></div>
+    <div class="stat"><div class="k">Tamamlanan</div><div class="v num">${doneN}/${totalN}</div></div>
+    <div class="stat ${late?"bad":""}"><div class="k">${esc(limitTime())} aşan gün</div><div class="v num">${late}</div></div>
+  </div>
+  ${(P.unplaced&&P.unplaced.length)||missing?`<ul class="warnlist" style="margin-top:10px">${(P.unplaced||[]).map(x=>`<li>Sığmadı: ${esc(x)}</li>`).join("")}${missing?`<li>${missing} firmanın konumu yok, plana alınmadı. <a href="#firmalar">Firmalar</a></li>`:""}</ul>`:""}
+  ${hoursPanel()}
+  ${freqWarnings()}
+  ${calendar(P)}
+  <div class="row" style="margin-top:12px">
+    <span class="hint grow">Yol süreleri mesafeden tahmin edilir, trafik dahil değil. Yeni firmaları havuzdan sürükleyerek ekleyebilir ya da planı yeniden oluşturabilirsiniz.</span>
+    <button class="btn" data-act="xlsx">Excel indir</button>
+    <button class="btn" data-act="copy">Tabloyu kopyala</button>
+    <button class="btn" data-act="print">Yazdır / PDF</button>
+    <button class="btn primary" data-act="shareOpen">Planı paylaş</button>
+  </div></section>`;
+  return `<div class="plan-grid"><aside class="plan-side">${head}</aside><div class="rightcol">${poolHtml()}<section class="days">${cards||`<div class="empty card">Henüz planlı gün yok. Firmaları havuzdan takvimdeki günlere sürükleyin ya da dokunarak yerleştirin.</div>`}</section></div></div>`;
+}
+
+function calendar(P){
+  const [y,m]=S.month.split("-").map(Number); const first=new Date(y,m-1,1); const off=(first.getDay()+6)%7;
+  const n=new Date(y,m,0).getDate();
+  let h=`<div class="cal" style="margin-top:14px">${["Pt","Sa","Ça","Pe","Cu","Ct","Pz"].map(d=>`<div class="h">${d}</div>`).join("")}`;
+  for(let i=0;i<off;i++)h+=`<div class="cell out"></div>`;
+  for(let d=1;d<=n;d++){
+    const dt=new Date(y,m-1,d), ds=ymd(dt), wk=!S.settings.weekdays.includes(dt.getDay());
+    const hol=isHoliday(ds), offd=S.offDays[ds];
+    const ids=P&&P.days[ds]; let cls="cell", inner=`<span class="d">${d}</span>`;
+    if(wk){cls+=" weekend"}
+    else if(hol||offd){cls+=" off";inner+=`<span class="sp">${hol?"Tatil":"İzin"}</span>`}
+    else if(!ids&&ds<monthStart(S.month)){cls+=" off";inner+=`<span class="sp" title="Başlangıç gününden önce">Plan dışı</span>`}
+    else if(ids){const s=sched(ids,ds);const allDone=s.stops.every(x=>P.done[ds+"|"+x.id]);cls+=" has"+(s.late?" late":"")+(allDone?" alldone":"");inner+=`<span class="pill">${s.stops.length}<span class="hide-sm"> firma</span></span><span class="sp time">→ ${fmt(limitMode()==="home"?s.end:s.lastDep)}</span>`}
+    else if(P){inner+=`<span class="sp">Yedek</span>`}
+    h+= wk?`<div class="${cls}" data-drop="${ds}" data-act="wkcell" data-d="${ds}">${inner}</div>`:`<button class="${cls}" data-drop="${ds}" data-act="${ids?"goto":"toggleOff"}" data-d="${ds}" title="${ids?"Güne git":hol?"Resmî tatil":"İzin / tatil olarak işaretle"}">${inner}</button>`;
+  }
+  return h+`</div><p class="hint" style="margin:6px 0 0">${SEL?"Seçili firmayı eklemek için bir güne, çıkarmak için mavi çerçeveli güne dokunun.":"Boş bir güne dokunun: izin/tatil olarak işaretlenir ya da işaret kalkar. Firmaları bu takvime sürükleyebilirsiniz."}</p>`;
+}
+
+function minimap(s){
+  const st=S.settings; const sp=s.start||startPoint(); const pts=[sp,st.home,...s.stops.map(x=>x.f)].filter(hasLoc);
+  const all=S.firms.filter(hasLoc);
+  const la=pts.map(p=>p.lat),lo=pts.map(p=>p.lng);
+  let minA=Math.min(...la),maxA=Math.max(...la),minO=Math.min(...lo),maxO=Math.max(...lo);
+  const k=Math.cos((minA+maxA)/2*Math.PI/180);
+  let w=(maxO-minO)*k,h=(maxA-minA); const span=Math.max(w,h,.02)*1.25;
+  const cx=(minO+maxO)/2,cy=(minA+maxA)/2;
+  const X=p=>50+((p.lng-cx)*k)/span*100, Y=p=>50-(p.lat-cy)/span*100;
+  const inBox=p=>{const x=X(p),y=Y(p);return x>2&&x<98&&y>2&&y<98};
+  const route=[sp,...s.stops.map(x=>x.f),st.home];
+  const path=route.map((p,i)=>(i?"L":"M")+X(p).toFixed(1)+" "+Y(p).toFixed(1)).join(" ");
+  return `<svg class="minimap" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Günün rota taslağı">
+    ${all.filter(inBox).map(p=>`<circle cx="${X(p).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="1.4" fill="var(--line)"/>`).join("")}
+    <path d="${path}" fill="none" stroke="var(--primary)" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="3 2"/>
+    <rect x="${(X(st.home)-3).toFixed(1)}" y="${(Y(st.home)-3).toFixed(1)}" width="6" height="6" fill="var(--ink)"/>
+    ${!s.direct&&hasLoc(st.office)?`<rect x="${(X(st.office)-3).toFixed(1)}" y="${(Y(st.office)-3).toFixed(1)}" width="6" height="6" fill="var(--muted)" transform="rotate(45 ${X(st.office).toFixed(1)} ${Y(st.office).toFixed(1)})"/>`:""}
+    ${s.stops.map((x,i)=>`<circle cx="${X(x.f).toFixed(1)}" cy="${Y(x.f).toFixed(1)}" r="5" fill="var(--amber)"/><text x="${X(x.f).toFixed(1)}" y="${(Y(x.f)+2.3).toFixed(1)}" font-size="6.5" text-anchor="middle" font-weight="700" fill="#1d1400" font-family="Barlow,Arial">${i+1}</text>`).join("")}
+  </svg>`;
+}
+
+function routeUrl(s){
+  const st=S.settings; const o=s.start||startPoint(); const pts=s.stops.map(x=>x.f.lat+","+x.f.lng);
+  return gRoute(o.lat+","+o.lng, st.home.lat+","+st.home.lng, pts);
+}
+function gRoute(origin,dest,wps){return "https://www.google.com/maps/dir/?api=1&travelmode=driving"+(origin?"&origin="+origin:"")+"&destination="+dest+(wps&&wps.length?"&waypoints="+encodeURIComponent(wps.join("|")):"")}
+function aRoute(origin,dest,wps){return "https://maps.apple.com/?"+(origin?"saddr="+origin+"&":"")+(wps||[]).map(p=>"daddr="+p+"&").join("")+"daddr="+dest+"&dirflg=d"}
+function routeUrlApple(s){const st=S.settings; const o=s.start||startPoint(); return aRoute(o.lat+","+o.lng, st.home.lat+","+st.home.lng, s.stops.map(x=>x.f.lat+","+x.f.lng))}
+const mapsPref=()=>S.settings.mapsApp||(isIOS()?"apple":"google");
+function navUrl(f){const d=f.lat+","+f.lng;return mapsPref()==="apple"?"https://maps.apple.com/?daddr="+d+"&q="+encodeURIComponent(f.name||"")+"&dirflg=d":"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+d}
+function routeButtons(gUrl,aUrl){const g=`<a class="btn small ${mapsPref()==="google"?"primary":""}" href="${esc(gUrl)}" target="_blank" rel="noopener">Google Haritalar'da rota</a>`,a=`<a class="btn small ${mapsPref()==="apple"?"primary":""}" href="${esc(aUrl)}" target="_blank" rel="noopener" title="Apple Haritalar çok duraklı rotayı iOS 16 ve sonrasında açar; eski sürümlerde yalnızca ilk durak görünebilir">Apple Haritalar'da rota</a>`;return mapsPref()==="apple"?a+g:g+a}
+
+function durOptions(cur,def){const vals=[15,30,45,60,75,90,105,120,150,180,210,240];if(!vals.includes(cur))vals.push(cur);vals.sort((a,b)=>a-b);
+  return vals.map(v=>`<option value="${v}" ${v===cur?"selected":""}>${v<60?v+" dk":(Math.floor(v/60)+" sa"+(v%60?" "+v%60+" dk":""))}${v===def?" (normal)":""}</option>`).join("")}
+// firms close to this day's stops OR along its route (start → stops → home); ranked by extra driving – time limit ignored
+function segKm(p,a,b){const k=Math.cos((a.lat+b.lat)/2*Math.PI/180)*111.32,K=110.57;
+  const ax=a.lng*k,ay=a.lat*K,bx=b.lng*k,by=b.lat*K,px=p.lng*k,py=p.lat*K;const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;
+  let t=L?((px-ax)*dx+(py-ay)*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))}
+function daySuggest(ds,s,n){
+  n=n||8; const pts=s.stops.map(x=>x.f).filter(hasLoc); if(!pts.length)return[];
+  const route=[s.start||startPoint(),...pts,S.settings.home].filter(hasLoc);
+  const inDay=new Set(s.stops.map(x=>x.id));
+  return S.firms.filter(f=>hasLoc(f)&&!isExcluded(f)&&!inDay.has(f.id)).map(f=>{
+      let k=1e9,nn=null;for(const g of pts){const d=km(f,g);if(d<k){k=d;nn=g}}
+      let seg=1e9,det=1e9;for(let i=0;i<route.length-1;i++){const a=route[i],b=route[i+1];seg=Math.min(seg,segKm(f,a,b));det=Math.min(det,tt(a,f)+tt(f,b)-tt(a,b))}
+      const onRoute=seg<Math.min(k,8)&&seg<=6;
+      return {f,k,nn,seg,det:Math.max(0,det),onRoute,dates:planDatesOf(f.id)}})
+    .filter(o=>o.k<=40||o.seg<=8).sort((a,b)=>a.det-b.det||a.k-b.k).slice(0,n);
+}
+const SUG_OPEN=new Set();
+function daySuggestHtml(ds,s){
+  const L=daySuggest(ds,s,8); if(!L.length)return "";
+  const isNear=o=>o.k<=10||o.det<=15; const near=L.filter(isNear).length;
+  const sd=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+TRM[x.getMonth()].slice(0,3)};
+  return `<details class="daysug" data-sug="${ds}" ${SUG_OPEN.has(ds)?"open":""}>
+    <summary><span class="arr" aria-hidden="true">▸</span> Bu güne eklenebilecek firmalar <span class="chip ${near?"amb":""}">${L.length}${near?` · ${near} yakın`:""}</span></summary>
+    <ul class="sugl">${L.map(o=>{const from=o.dates[0];
+      return `<li class="${isNear(o)?"near":""}" title="${esc(o.nn.name)} firmasına ${o.k.toFixed(1)} km · güzergaha ${o.seg.toFixed(1)} km">
+        <div class="grow"><b>${esc(o.f.name)}</b>${o.onRoute?` <span class="chip ok" style="font-size:11px">güzergah üzerinde</span>`:""}<div class="hint">~${o.det} dk ek yol · ${o.onRoute?`güzergaha ${o.seg<1?"<1":o.seg.toFixed(1)} km`:`${o.k<1?"<1":o.k.toFixed(o.k<10?1:0)} km · en yakın: ${esc(o.nn.name)}`} · ${o.dates.length?"planlı: "+o.dates.map(sd).join(", "):"bu ay planda yok"}</div></div>
+        <div class="sugb">${o.dates.length?`<button class="btn small primary" data-act="sugMove" data-d="${ds}" data-f="${o.f.id}" data-from="${from}" title="${sd(from)} günündeki ziyaret bu güne alınır">Buraya taşı <span style="font-weight:400">(${sd(from)} boşalır)</span></button><button class="btn small" data-act="sugAdd" data-d="${ds}" data-f="${o.f.id}" title="${sd(from)} günündeki ziyaret kalır, bu güne de eklenir">İki günde de olsun</button>`
+          :`<button class="btn small primary" data-act="sugAdd" data-d="${ds}" data-f="${o.f.id}">Buraya ekle</button>`}</div></li>`}).join("")}</ul>
+    <p class="hint" style="margin:0;padding:0 14px 8px">Öneriler rotaya ekleyecekleri yol süresine göre sıralanır; günün firmalarına yakın olanlar ve gidiş-dönüş güzergahı üzerinde kalanlar birlikte listelenir. Saat sınırına bakılmaz. Sarı çerçeveliler 15 dk'dan az ek yol gerektirir ya da 10 km'den yakındır.</p>
+  </details>`;
+}
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.sug){if(d.open)SUG_OPEN.add(d.dataset.sug);else SUG_OPEN.delete(d.dataset.sug)}},true);
+function dayMoveOptions(ds,P){
+  const [y,m]=S.month.split("-").map(Number); const n=new Date(y,m,0).getDate(); const out=[];
+  for(let d=1;d<=n;d++){const dt=new Date(y,m-1,d),x=ymd(dt); if(x===ds)continue;
+    const wk=!S.settings.weekdays.includes(dt.getDay()), hol=isHoliday(x), off=S.offDays[x], has=P.days[x];
+    const tag=has?" (yer değiştir)":wk?" (hafta sonu)":hol?" (tatil)":off?" (izin)":"";
+    out.push(`<option value="${x}">${d} ${TRDS[dt.getDay()]}${tag}</option>`)}
+  return out.join("");
+}
+function moveDay(from,to){
+  const P=S.plans[S.month]; if(!P||!P.days[from]||from===to)return;
+  const A=P.days[from].slice(), B=P.days[to]?P.days[to].slice():null;
+  const doneA=A.filter(id=>P.done[from+"|"+id]), doneB=B?B.filter(id=>P.done[to+"|"+id]):[];
+  doneA.forEach(id=>delete P.done[from+"|"+id]); doneB.forEach(id=>delete P.done[to+"|"+id]);
+  doneA.forEach(id=>{P.done[to+"|"+id]=1}); doneB.forEach(id=>{P.done[from+"|"+id]=1});
+  const hist=(ids,x,y)=>ids.forEach(id=>{const f=S.firms.find(z=>z.id===id);if(f&&f.history)f.history=f.history.map(h=>h===x?y:h)});
+  hist(doneA,from,"__a__"); hist(doneB,to,from); hist(doneA,"__a__",to);
+  S.firms.forEach(f=>{if(f.history)f.history=[...new Set(f.history)].sort()});
+  A.forEach(id=>{if(S.extras&&S.extras[id])S.extras[id].date=to}); if(B)B.forEach(id=>{if(S.extras&&S.extras[id])S.extras[id].date=from});
+  if(P.notes){const nA={},nB={};A.forEach(id=>{const v=P.notes[from+"|"+id];if(v){nA[id]=v;delete P.notes[from+"|"+id]}});if(B)B.forEach(id=>{const v=P.notes[to+"|"+id];if(v){nB[id]=v;delete P.notes[to+"|"+id]}});for(const id in nA)P.notes[to+"|"+id]=nA[id];for(const id in nB)P.notes[from+"|"+id]=nB[id]}
+  if(P.dur){const dA={},dB={};A.forEach(id=>{const v=P.dur[from+"|"+id];if(v){dA[id]=v;delete P.dur[from+"|"+id]}});if(B)B.forEach(id=>{const v=P.dur[to+"|"+id];if(v){dB[id]=v;delete P.dur[to+"|"+id]}});for(const id in dA)P.dur[to+"|"+id]=dA[id];for(const id in dB)P.dur[from+"|"+id]=dB[id]}
+  if(P.lock){const la=P.lock[from],lb=P.lock[to];delete P.lock[from];delete P.lock[to];if(la)P.lock[to]=1;if(lb&&B)P.lock[from]=1}
+  if(P.dayset){const a=P.dayset[from],b2=P.dayset[to];delete P.dayset[from];delete P.dayset[to];if(a)P.dayset[to]=a;if(b2&&B)P.dayset[from]=b2}
+  P.days[to]=A; if(B)P.days[from]=B; else delete P.days[from];
+  save(); render();
+  const f=x=>x.split("-").reverse().slice(0,2).join(".");
+  toast(B?`${f(from)} ile ${f(to)} yer değiştirdi`:`${f(from)} planı ${f(to)} gününe taşındı`);
+  setTimeout(()=>{const el=document.getElementById("d-"+to);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}},60);
+}
+function dayCard(ds,s,P){
+  const d=new Date(ds+"T12:00"); const st=S.settings;
+  const others=Object.keys(P.days).sort().filter(x=>x!==ds);
+  const W=workDays(S.month).filter(x=>!P.days[x]);
+  const opts=[...others.map(x=>`<option value="${x}">${x.slice(8)} ${TRDS[new Date(x+"T12:00").getDay()]}</option>`),...W.map(x=>`<option value="${x}">${x.slice(8)} ${TRDS[new Date(x+"T12:00").getDay()]} (boş)</option>`)].sort().join("");
+  let tl="";
+  const cfg=dayCfg(ds); const tin=(k,v,lbl)=>`<input type="text" inputmode="numeric" maxlength="5" autocomplete="off" class="tin ${cfg.custom&&(P.dayset[ds]||{})[k==="homeLeave"?"officeArrive":k]?"cust":""}" value="${v}" data-act="dset" data-d="${ds}" data-k="${k}" aria-label="${lbl}" title="${lbl} – bu güne özel değiştirmek için dokunun">`;
+  if(cfg.direct){
+    tl+=`<li class="leg"><span class="t">${tin("directLeave",cfg.directLeave,"Evden çıkış")}</span><span class="e">Evden çıkış · doğrudan firmaya</span></li>`;
+  } else if(true){
+    const h2o=tt(st.home,st.office);
+    tl+=`<li class="leg"><span class="t">${tin("homeLeave",fmt(toMin(cfg.officeArrive)-h2o),"Evden çıkış")}</span><span class="e">Evden çıkış · ${h2o} dk</span></li>`;
+    tl+=`<li><span class="t">${tin("officeArrive",cfg.officeArrive,"Ofise varış")}</span><span class="e">Ofis</span></li>`;
+    tl+=`<li class="leg"><span class="t">${tin("officeLeave",cfg.officeLeave,"Ofisten çıkış")}</span><span class="e">Ofisten çıkış</span></li>`;
+  }
+  const directToggle=`<label class="hint dtog" title="Bu gün ofise uğramadan doğrudan evden çıkılır"><input type="checkbox" data-act="direct" data-d="${ds}" ${cfg.direct?"checked":""}> Ofise uğramadan evden çık</label>`;
+  s.stops.forEach((x,i)=>{
+    const done=!!P.done[ds+"|"+x.id];
+    tl+=`<li class="leg"><span class="t"></span><span class="e">↓ ${x.leg} dk yol</span></li>`;
+    tl+=`<li class="stop ${done?"done":""}" data-stop="${ds}|${x.id}"><span class="t">${fmt(x.arr)}</span><span class="e"><span class="stop-row">
+      <span class="grip" draggable="true" data-drag-stop="${ds}|${x.id}" title="Sürükleyerek başka güne taşıyın" aria-hidden="true">⠿</span>
+      <span class="ord"><button class="ordb" data-act="ordUp" data-d="${ds}" data-f="${x.id}" ${i===0?"disabled":""} title="Yukarı al" aria-label="${esc(x.f.name)} yukarı">↑</button><button class="ordb" data-act="ordDown" data-d="${ds}" data-f="${x.id}" ${i===s.stops.length-1?"disabled":""} title="Aşağı al" aria-label="${esc(x.f.name)} aşağı">↓</button></span>
+      <input type="checkbox" id="dn-${ds}-${x.id}" data-act="done" data-d="${ds}" data-f="${x.id}" ${done?"checked":""} aria-label="Ziyaret tamamlandı">
+      <label for="dn-${ds}-${x.id}" class="nm">${i+1}. ${esc(x.f.name)}</label>${x.f.extra?`<span class="chip amb">Ek</span>`:""}
+      <span class="hint time">${fmt(x.arr)}–${fmt(x.dep)}</span>
+      <a class="formbtn navbtn" href="${esc(navUrl(x.f))}" target="_blank" rel="noopener" title="Bu firmaya ${mapsPref()==="apple"?"Apple":"Google"} Haritalar ile yol tarifi">Yol tarifi</a>
+      ${x.f.extra?"":`<label class="formbtn" title="Bu ziyaretin servis formunu ekleyin (fotoğraf / PDF)"><span data-formcount="${ds}|${x.id}">+ Form</span><input type="file" data-formfile="${x.id}" data-date="${ds}" accept="image/*,application/pdf" multiple hidden></label>`}
+      <select class="mv dur ${x.custom?"custom":""}" data-act="vdur" data-d="${ds}" data-f="${x.id}" aria-label="Bu ziyaretin süresi" title="Bu ziyarette harcanacak süre">${durOptions(x.dur,visitLen(x.f))}</select>
+      ${(()=>{const nt=(P.notes||{})[ds+"|"+x.id]||"";return `<details class="vn ${nt?"has":""}"><summary>${nt?"Not: "+esc(nt.length>60?nt.slice(0,60)+"…":nt):"+ Not ekle"}</summary><textarea data-act="vnote" data-d="${ds}" data-f="${x.id}" placeholder="Bu ziyarete özel not (ör. yetkili kişi, eksik parça, kapı kodu)" aria-label="${esc(x.f.name)} ziyaret notu">${esc(nt)}</textarea></details>`})()}${x.f.note?`<span class="fnote">Firma notu: ${esc(x.f.note)}</span>`:""}
+      <select class="mv" data-act="move" data-d="${ds}" data-f="${x.id}" aria-label="Başka güne taşı"><option value="">Taşı…</option>${opts}<option value="__del">${x.f.extra?"Sil":"Bu aydan çıkar"}</option></select>${x.f.extra?`<button class="btn small" data-act="near" data-x="${x.id}">Yakındaki müşteriler</button>`:""}
+    </span></span></li>`;
+  });
+  tl+=`<li class="leg"><span class="t"></span><span class="e">↓ ${s.back} dk yol</span></li>`;
+  tl+=`<li class="home ${s.late?"late":""}"><span class="t">${fmt(s.end)}</span><span class="e">Eve varış${s.late?" · "+limitWord()+" "+esc(s.limit)+" sınırını aşıyor":""}</span></li>`;
+  tl+=`<li class="leg"><span class="t">${tin("limitTime",cfg.limitTime,limitMode()==="home"?"Eve en geç varış":"Son firmadan en geç çıkış")}</span><span class="e">${limitMode()==="home"?"Eve en geç varış sınırı":"Son firmadan en geç çıkış sınırı"}${cfg.custom?` · <button class="linkbtn" data-act="dreset" data-d="${ds}">genel saatlere dön</button>`:""}</span></li>`;
+  return `<article class="day ${s.late?"late":""}" id="d-${ds}" data-drop="${ds}">
+    <div class="day-h" style="flex-wrap:wrap"><h3 class="num">${d.getDate()} ${TRM[d.getMonth()]}</h3><span class="wd">${TRD[d.getDay()]}</span><span class="grow"></span>
+    ${isLocked(ds)?`<span class="chip amb" title="Bu günün sırasını siz belirlediniz">Sıra elle</span><button class="linkbtn" data-act="autoOrder" data-d="${ds}" style="font-size:12px">en kısa yola göre sırala</button>`:""}
+    <select class="mv" data-act="moveDay" data-d="${ds}" aria-label="Bu günü başka güne taşı" style="max-width:150px"><option value="">Günü taşı…</option>${dayMoveOptions(ds,P)}</select>
+    <span class="chip ${s.late?"late":"ok"}" title="Son firmadan çıkış ${fmt(s.lastDep)} · eve varış ${fmt(s.end)}">Çıkış ${fmt(s.lastDep)} · Eve ${fmt(s.end)}</span></div>
+    <div class="day-b"><ul class="tl">${tl}</ul>${minimap(s)}</div>
+    ${daySuggestHtml(ds,s)}
+    <div style="padding:0 14px 8px">${directToggle}</div>
+    <div class="day-f"><label class="hint" style="display:flex;align-items:center;gap:6px">Tüm ziyaretler <select class="mv" data-act="daydur" data-d="${ds}" aria-label="Bu gündeki tüm ziyaretlerin süresi"><option value="">süre seç…</option>${durOptions(-1,S.settings.visitMin).replace(/<option value="-1"[^>]*>[^<]*<\/option>/,"")}<option value="reset">firma sürelerine dön</option></select></label>${SEL?`<button class="btn small amber" data-act="placeHere" data-d="${ds}">Seçili firmayı buraya ekle</button>`:""}<button class="btn small" data-act="addExtra" data-d="${ds}">Gidilecek yer ekle</button>${routeButtons(routeUrl(s),routeUrlApple(s))}</div>
+  </article>`;
+}
+
+function firmsView(){
+  const rows=S.firms.map(f=>`<tr>
+    <td><b>${esc(f.name)}</b>${f.note?`<div class="hint">${esc(f.note)}</div>`:""}</td>
+    <td>${hasLoc(f)?`<a class="loc-ok" href="https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lng}" target="_blank" rel="noopener">${f.lat.toFixed(4)}, ${f.lng.toFixed(4)}</a>`:`<span class="loc-bad">Konum gerekli</span>`}</td>
+    <td class="num">${f.freq||1}×</td>
+    <td>${(()=>{const h=planCounts(S.month)[f.id]||0,n=needOf(f);return hasLoc(f)&&f.paused?`<span class="chip">Pasif</span>`:hasLoc(f)&&isExcluded(f)?`<span class="chip" title="Bu ay otomatik plana alınmaz">Bu ay hariç${h?" · "+h+" planlı":""}</span>`:hasLoc(f)?`<span class="chip ${h>=n?"ok":h>0?"amb":""}" title="${planDatesOf(f.id).map(d=>d.split("-").reverse().slice(0,2).join(".")).join(", ")||"Planda yok"}">${h>=n?"✓ ":""}${h}/${n} planlı</span>`:"–"})()}</td>
+    <td>${(()=>{const L=lastInfo(f);return `<span class="chip ${L.cls==="late"?"late":L.cls==="ok"?"ok":L.cls==="warn"?"amb":""}">${esc(L.txt)}</span>`})()}</td>
+    <td class="num">${f.visitMin?`<b>${f.visitMin} dk</b>`:`<span class="hint">${S.settings.visitMin} dk</span>`}</td>
+    <td style="white-space:nowrap"><button class="btn small" data-act="edit" data-f="${f.id}">Düzenle</button></td>
+  </tr>`).join("");
+  return `<section class="card"><div class="row"><h2 class="grow" style="font-size:26px">Firmalar <span class="hint num" style="font-family:var(--body);font-size:15px">${S.firms.length}</span></h2>
+    <button class="btn" data-act="bulkDur">Süreleri düzenle</button><button class="btn" data-act="import">Excel'den yapıştır</button><button class="btn primary" data-act="add">Firma ekle</button></div>
+    <p class="hint">Konum için: Google ya da Apple Haritalar'da firmanın yerine uzun basın ve çıkan koordinatı (38.4210, 27.5390) kopyalayın. Plus Code (CG8V+M3 Turgutlu), uzun Google Haritalar linki ya da Apple Haritalar paylaşım linki (maps.apple.com/?ll=…) de olur. Firmadaysanız “Buradayım”a dokunun.</p>
+    ${S.firms.length?`<div class="tw"><table class="firms"><thead><tr><th>Firma</th><th>Konum</th><th>Ayda</th><th>Bu ay</th><th>Son servis</th><th>Süre</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">Henüz firma yok. “Firma ekle” ya da “Excel'den yapıştır” ile başlayın.</div>`}
+  </section>`;
+}
+
+function locField(id,label,p){
+  return `<label class="f" for="${id}">${label}<span class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" id="${id}" value="${esc(p&&p.raw||"")}" placeholder="38.4210, 27.5390 · Plus Code · Google/Apple Haritalar linki" data-loc style="flex:1"><button type="button" class="btn small" data-act="geo" data-t="${id}" title="Şu an bulunduğum yeri kullan">Buradayım</button></span></label>
+  <div class="hint" id="${id}-st">${hasLoc(p)?`<span class="loc-ok">✓ ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</span>`:""}</div>`;
+}
+function settingsView(){
+  const st=S.settings;
+  return `<section class="card" style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="font-size:26px">Ayarlar</h2>
+    <div class="grid2">
+      <div>${locField("s-home","Ev konumu",st.home)}</div>
+      <div>${locField("s-office","Ofis konumu",st.office)}</div>
+    </div>
+    <label class="row" style="gap:8px"><input type="checkbox" id="s-via" ${st.viaOffice?"checked":""}> Sabah önce ofise uğra</label>
+    <div class="grid2">
+      <label class="f" for="s-oa">Ofise varış<input type="time" id="s-oa" value="${esc(st.officeArrive)}"></label>
+      <label class="f" for="s-ol">${st.viaOffice?"Ofisten çıkış":"Evden çıkış"}<input type="time" id="s-ol" value="${esc(st.officeLeave)}"></label>
+      <div class="f" style="gap:6px">Günün bitiş kuralı
+        <label class="row" style="gap:6px;color:var(--ink)"><input type="radio" name="s-lm" value="leave" ${limitMode()==="leave"?"checked":""}> Son firmadan en geç çıkış <input type="time" id="s-ll" value="${esc(st.lastLeave||"17:00")}" style="width:auto"></label>
+        <label class="row" style="gap:6px;color:var(--ink)"><input type="radio" name="s-lm" value="home" ${limitMode()==="home"?"checked":""}> Eve en geç varış <input type="time" id="s-hb" value="${esc(st.homeBy)}" style="width:auto"></label>
+      </div>
+      <label class="f" for="s-vm">Varsayılan ziyaret süresi (dk) – firmaya özel süre girilmemişse<input type="number" id="s-vm" min="15" step="15" value="${st.visitMin}"></label>
+    </div>
+    <div><div class="hint" style="margin-bottom:6px">Çalışma günleri</div><div class="wdpick">
+      ${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" data-wd="${d}" ${st.weekdays.includes(d)?"checked":""}> ${TRD[d]}</label>`).join("")}
+    </div></div>
+    <label class="f" for="s-maps" style="max-width:320px">Yol tarifi uygulaması<select id="s-maps"><option value="google" ${mapsPref()==="google"?"selected":""}>Google Haritalar</option><option value="apple" ${mapsPref()==="apple"?"selected":""}>Apple Haritalar</option></select></label>
+    <label class="f" for="s-rf" style="max-width:320px">Yol katsayısı (kuş uçuşu × katsayı)<input type="number" id="s-rf" min="1" max="2" step="0.05" value="${st.roadFactor}"></label>
+    <p class="hint" style="margin:0">Süre tahmini: şehir içi ~40 km/s, şehirlerarası 65–80 km/s, her yol için +5 dk park payı. Tahminler kısa geliyorsa katsayıyı artırın. Resmî tatiller otomatik düşülür; dini bayramları ve izinleri takvimden işaretleyin.</p>
+    <div class="row"><button class="btn primary" data-act="saveSettings">Kaydet</button></div>
+  </section>
+  <section class="card" style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="font-size:24px">Verileriniz</h2>
+    <p class="hint" style="margin:0">Servis Rotası <b>v${APP_VERSION}</b> · deneme sürümü · <button class="linkbtn" data-act="showGuide">tanıtım rehberini tekrar aç</button> · <button class="linkbtn" data-act="feedback">geri bildirim gönder</button></p>
+    <p class="hint" style="margin:0">Firmalarınız ve planlarınız yalnızca bu cihazda saklanır, hiçbir sunucuya gönderilmez. Telefon değiştirir ya da tarayıcı verilerini silerseniz kaybolmaması için ayda bir yedek alın. Yedek dosyasını başka bir cihazda “Yedekten yükle” ile açabilirsiniz.</p>
+    ${location.protocol==="file:"?`<p class="hint" style="margin:0;color:var(--amber-ink)"><b>Bilgisayardaki klasörden açtınız.</b> Veriler bu tarayıcıda, bu klasöre bağlı olarak saklanır. Klasörün yerini ya da adını değiştirirseniz veriler görünmez; önce yedek alın, sonra yedekten yükleyin.</p>`:""}
+    <p class="hint" style="margin:0">Son yedek: <b>${S.lastBackup?new Date(S.lastBackup).toLocaleDateString("tr-TR"):"hiç alınmadı"}</b></p>
+    <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="bk-forms" checked> Servis formlarını (fotoğraf/PDF) da yedeğe ekle <span class="hint" id="bk-size"></span></label>
+    <div class="row"><button class="btn primary" data-act="backup">Yedek al</button>
+      <label class="btn" for="restoreFile">Yedekten yükle<input type="file" id="restoreFile" accept="application/json,.json" style="display:none"></label>
+      <span class="grow"></span><button class="btn danger ghost" data-act="reset">Tüm verileri sil</button></div>
+  </section>`;
+}
+
+/* ---------- modals ---------- */
+function openModal(html){$("#modal").innerHTML=html;$("#ov").classList.add("open");const i=$("#modal input,#modal textarea");if(i)setTimeout(()=>i.focus(),30)}
+let OB_OPEN=false;
+function closeModal(){$("#ov").classList.remove("open");OB_OPEN=false}
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov"&&!OB_OPEN)closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!OB_OPEN)closeModal()});
+
+function firmModal(f){ setTimeout(()=>{const box=document.getElementById("m-forms");if(box)renderFormList(box,box.dataset.firm)},0);
+  const isNew=!f; f=f||{name:"",raw:"",freq:1,visitMin:null,note:""};
+  openModal(`<h2 style="font-size:24px">${isNew?"Firma ekle":"Firmayı düzenle"}</h2>
+    <label class="f" for="m-name">Firma adı<input type="text" id="m-name" value="${esc(f.name)}"></label>
+    ${locField("m-loc","Konum",f)}
+    <div class="grid2">
+      <label class="f" for="m-freq">Ayda kaç ziyaret<select id="m-freq">${[1,2,4].map(n=>`<option value="${n}" ${(f.freq||1)==n?"selected":""}>${n===1?"1 (ayda bir)":n===2?"2 (iki haftada bir)":"4 (haftada bir)"}</option>`).join("")}</select></label>
+      <label class="f" for="m-vm">Bu firmada ortalama süre (dk) – boşsa ${S.settings.visitMin} dk<input type="number" id="m-vm" min="15" step="15" value="${f.visitMin||""}"></label>
+    </div>
+    <label class="f" for="m-note">Not<input type="text" id="m-note" value="${esc(f.note||"")}"></label>
+    <details class="sect" ${f.contact||f.phone||f.email||f.address?"open":""}><summary>İletişim bilgileri</summary>
+      <div class="grid2">
+        <label class="f" for="m-contact">Yetkili kişi<input type="text" id="m-contact" value="${esc(f.contact||"")}" placeholder="Ad Soyad / görevi" autocomplete="off"></label>
+        <label class="f" for="m-phone">Telefon<input type="tel" id="m-phone" value="${esc(f.phone||"")}" placeholder="0 5xx xxx xx xx"></label>
+        <label class="f" for="m-phone2">2. telefon<input type="tel" id="m-phone2" value="${esc(f.phone2||"")}"></label>
+        <label class="f" for="m-email">E-posta<input type="email" id="m-email" value="${esc(f.email||"")}" autocomplete="off"></label>
+      </div>
+      <label class="f" for="m-address">Adres<textarea id="m-address" style="min-height:56px;font-family:var(--body);font-size:14px">${esc(f.address||"")}</textarea></label>
+    </details>
+    ${f.id?`<details class="sect" open><summary>Servis formları</summary><div id="m-forms" data-firm="${f.id}"><span class="hint">Yükleniyor…</span></div>
+      <label class="btn small" for="m-formfile">+ Servis formu ekle (fotoğraf / PDF)<input type="file" id="m-formfile" data-formfile="${f.id}" accept="image/*,application/pdf" multiple hidden></label></details>`:""}
+    <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="m-paused" ${f.paused?"checked":""}> Pasif – hiçbir ayın otomatik planına alma (sözleşme bitti, askıda vb.)</label>
+    <div class="grid2"><label class="f" for="m-last">Servis tarihi ekle<input type="date" id="m-last" max="${todayStr()}"></label>
+    <div><div class="hint" style="margin-bottom:4px">Servis geçmişi</div><div class="row" id="m-hist" style="gap:6px">${(f.history||[]).slice().sort().reverse().slice(0,6).map(d=>`<button class="chip" data-act="rmHist" data-h="${d}" title="Kaydı sil">${d.split("-").reverse().join(".")} ✕</button>`).join("")||`<span class="hint">Kayıt yok</span>`}</div></div></div>
+    <p class="hint" style="margin:0">Plandaki ziyareti “tamamlandı” işaretlediğinizde tarih buraya kendiliğinden eklenir.</p>
+    <div class="row">${isNew?"":`<button class="btn danger ghost" data-act="delFirm" data-f="${f.id}">Sil</button>`}<span class="grow"></span>
+    <button class="btn" data-act="close">Vazgeç</button><button class="btn primary" data-act="saveFirm" data-f="${f.id||""}">Kaydet</button></div>`);
+}
+function importModal(){
+  openModal(`<h2 style="font-size:24px">Excel'den yapıştır</h2>
+    <p class="hint" style="margin:0">Excel'de <b>Firma</b> ve <b>Konum</b> sütunlarını seçip kopyalayın, aşağıya yapıştırın. Her satır bir firma olmalı. İsteğe bağlı 3. sütun: ayda kaç ziyaret (1, 2 ya da 4). 4. sütun: ziyaret süresi (dakika ya da 1:30 gibi). 5–8. sütunlar: yetkili kişi, telefon, e-posta, adres. “EV” ve “OFİS” satırları ayarlara aktarılır.</p>
+    <textarea id="m-imp" placeholder="AKMAR&#9;38.4210, 27.5390&#10;BAK 1&#9;CG8V+M3 Çiğli"></textarea>
+    <label class="row" style="gap:8px"><input type="checkbox" id="m-repl" ${S.demo?"checked":""}> Mevcut firma listesini değiştir</label>
+    <div id="m-res" class="hint"></div>
+    <div class="row"><span class="grow"></span><button class="btn" data-act="close">Vazgeç</button><button class="btn primary" data-act="doImport">İçe aktar</button></div>`);
+}
+function doImport(){
+  const lines=$("#m-imp").value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const out=[],bad=[]; let ref=hasLoc(S.settings.office)?S.settings.office:hasLoc(S.settings.home)?S.settings.home:{lat:38.42,lng:27.14};
+  const repl=$("#m-repl").checked; const set={...S.settings};
+  for(const l of lines){
+    let parts=l.split("\t"); if(parts.length<2)parts=l.split(";"); if(parts.length<2){const m=l.match(/^(.*?)[\s,]+(-?\d{1,2}\.\d+\s*,\s*-?\d{1,3}\.\d+)$/);parts=m?[m[1],m[2]]:[l,""]}
+    const name=parts[0].trim(), raw=(parts[1]||"").trim(), fq=parseInt(parts[2]); const dm=(()=>{const x=(parts[3]||"").trim();if(!x)return null;const m=x.match(/^(\d{1,2})[:.](\d{2})$/);const v=m?(+m[1])*60+(+m[2]):parseInt(x);return v>=10&&v<=600?v:null})();
+    if(!name||/^(firma|firma adı)$/i.test(name))continue;
+    const p=parseLoc(raw,ref);
+    const key=name.toLocaleLowerCase("tr").replace(/\s+/g," ").trim();
+    if(["ev","home","ev konumu"].includes(key)){if(!p.err)set.home={raw,lat:p.lat,lng:p.lng};else bad.push(name+": "+p.err);continue}
+    if(["ofis","office","ofis konumu"].includes(key)){if(!p.err){set.office={raw,lat:p.lat,lng:p.lng};ref=set.office}else bad.push(name+": "+p.err);continue}
+    if(p.err)bad.push(name+": "+p.err);
+    out.push({id:uid(),name,raw,lat:p.err?null:p.lat,lng:p.err?null:p.lng,freq:[1,2,4].includes(fq)?fq:1,visitMin:dm,note:"",
+      contact:(parts[4]||"").trim(),phone:(parts[5]||"").trim(),email:(parts[6]||"").trim(),address:(parts[7]||"").trim()});
+  }
+  if(!out.length&&!bad.length){$("#m-res").textContent="Satır bulunamadı.";return}
+  if(repl||S.demo){S.firms=out;S.plans={}}else S.firms=S.firms.concat(out);
+  S.settings=set; S.demo=false; save(); closeModal(); render();
+  toast(`${out.length} firma aktarıldı${bad.length?`, ${bad.length} konum eksik`:""}`);
+}
+
+/* ---------- extra destination + nearby customers ---------- */
+let XM=null;
+function extraModal(editId,date){
+  const x=editId?S.extras[editId]:null;
+  let d=date||(x&&x.date); if(!d){const t=todayStr();d=t.slice(0,7)===S.month?t:(workDays(S.month)[0]||S.month+"-01")}
+  XM={editId,checked:new Set(x?x.withFirms||[]:[])};
+  openModal(`<h2 style="font-size:24px">${x?"Gidilecek yer":"Gidilecek yer ekle"}</h2>
+    <p class="hint" style="margin:0">Arıza, toplantı, teslimat gibi müşteri listesi dışındaki bir yeri ekleyin. Yakınındaki müşteriler aşağıda listelenir; işaretlediklerinizi aynı güne alırım.</p>
+    <label class="f" for="x-name">Ne / nereye<input type="text" id="x-name" value="${esc(x?x.name:"")}" placeholder="ör. Arıza – ABC Lojistik"></label>
+    ${locField("x-loc","Konum",x)}
+    <div class="grid2">
+      <label class="f" for="x-date">Tarih<input type="date" id="x-date" value="${d}"></label>
+      <label class="f" for="x-dur">Süre (dk)<input type="number" id="x-dur" min="15" step="15" value="${x?x.visitMin:60}"></label>
+    </div>
+    <div class="row"><b class="grow">Yakındaki müşteriler</b><label class="f" for="x-rad" style="flex-direction:row;align-items:center;gap:6px">Yarıçap<select id="x-rad">${[5,10,20,40].map(r=>`<option value="${r}" ${r===20?"selected":""}>${r} km</option>`).join("")}</select></label></div>
+    <ul class="near" id="m-near"></ul>
+    <div id="x-prev" class="hint"></div>
+    <div class="row"><span class="grow"></span><button class="btn" data-act="close">Vazgeç</button><button class="btn primary" data-act="saveExtra" data-x="${editId||""}">Güne ekle</button></div>`);
+  nearRefresh();
+}
+function nearRefresh(){
+  const box=$("#m-near"); if(!box||!XM)return;
+  box.querySelectorAll("[data-near]").forEach(c=>{if(c.checked)XM.checked.add(c.dataset.near);else XM.checked.delete(c.dataset.near)});
+  const ref=hasLoc(S.settings.office)?S.settings.office:S.settings.home;
+  const p=parseLoc($("#x-loc").value,ref), rad=+$("#x-rad").value, date=$("#x-date").value;
+  if(p.err){box.innerHTML=`<li><span class="hint">Konumu girince yakındaki müşteriler burada çıkar.</span></li>`;$("#x-prev").textContent="";return}
+  const month=(date||S.month).slice(0,7), P=S.plans[month];
+  const list=S.firms.filter(hasLoc).map(f=>{
+    const dist=km(p,f); const pd=P?Object.keys(P.days).sort().find(d=>P.days[d].includes(f.id)):null;
+    const doneM=(f.history||[]).some(h=>h.slice(0,7)===month); const L=lastInfo(f);
+    return {f,dist,pd,doneM,L,sug:!doneM&&(!pd||pd!==date)};
+  }).filter(o=>o.dist<=rad||XM.checked.has(o.f.id)).sort((a,b)=>(b.sug-a.sug)||(a.dist-b.dist));
+  box.innerHTML=list.length?list.map(o=>{
+    const st=o.doneM?"Bu ay yapıldı":o.pd===date?"Zaten bu günde":o.pd?"Planda: "+o.pd.split("-").reverse().slice(0,2).join("."):"Bu ay planda yok";
+    return `<li class="${o.sug?"sug":""}"><input type="checkbox" id="nr-${o.f.id}" data-near="${o.f.id}" ${XM.checked.has(o.f.id)?"checked":""} ${o.pd===date?"disabled":""}>
+      <label for="nr-${o.f.id}" class="grow"><b>${esc(o.f.name)}</b><div class="hint">${o.dist.toFixed(1)} km · ~${tt(p,o.f)} dk · ${esc(st)} · Son servis: ${esc(o.L.txt)}</div></label>${o.sug?`<span class="chip amb">Öneri</span>`:""}</li>`}).join("")
+    :`<li><span class="hint">${rad} km içinde müşteri yok. Yarıçapı büyütebilirsiniz.</span></li>`;
+  // preview
+  const tmp={id:"x__tmp",name:"tmp",lat:p.lat,lng:p.lng,visitMin:+$("#x-dur").value||60,extra:true};
+  S.extras.x__tmp=tmp;
+  const base=(P&&P.days[date]||[]).filter(id=>id!==XM.editId);
+  const ids=bestOrder([...new Set(base.concat("x__tmp",[...XM.checked]))]);
+  const s=sched(ids); delete S.extras.x__tmp;
+  $("#x-prev").innerHTML=`O gün ${s.stops.length} durak, eve varış <b class="time" style="color:${s.late?"var(--danger)":"var(--ok)"}">${fmt(s.end)}</b>${s.late?" – "+limitWord()+" "+esc(limitTime())+" sınırını aşıyor, bir müşteriyi çıkarın":""}.`;
+}
+function saveExtra(editId){
+  nearRefresh();
+  const name=$("#x-name").value.trim()||"Ek ziyaret"; const raw=$("#x-loc").value.trim();
+  const p=parseLoc(raw,hasLoc(S.settings.office)?S.settings.office:S.settings.home); if(p.err){toast("Konum gerekli");return}
+  const date=$("#x-date").value; if(!date){toast("Tarih seçin");return}
+  const id=editId||"x_"+uid(); const month=date.slice(0,7);
+  // remove previous placement of this extra
+  Object.values(S.plans).forEach(P=>{for(const d in P.days){P.days[d]=P.days[d].filter(z=>z!==id);if(!P.days[d].length)delete P.days[d]}});
+  const withFirms=[...XM.checked];
+  S.extras[id]={id,name,raw,lat:p.lat,lng:p.lng,visitMin:+$("#x-dur").value||60,date,withFirms,extra:true};
+  const P=S.plans[month]||(S.plans[month]={generatedAt:Date.now(),days:{},done:{},unplaced:[]});
+  for(const fid of withFirms){const from=Object.keys(P.days).find(d=>d!==date&&P.days[d].includes(fid));if(from){P.days[from]=P.days[from].filter(z=>z!==fid);if(P.days[from].length)P.days[from]=arrange(from,P.days[from]);else delete P.days[from]}}
+  P.days[date]=isLocked(date)?[...new Set((P.days[date]||[]).concat(id,withFirms))].reduce((acc,x)=>acc.includes(x)?acc:insertBest(acc,x,date),(P.days[date]||[]).slice()):bestOrder([...new Set((P.days[date]||[]).concat(id,withFirms))],date);
+  S.month=month; S.demo=false; save(); closeModal(); location.hash="#plan"; render();
+  const s=sched(P.days[date],date); toast(`${date.split("-").reverse().join(".")} gününe eklendi · eve ${fmt(s.end)}`);
+  setTimeout(()=>{const el=document.getElementById("d-"+date);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},50);
+}
+
+
+function saveNote(t){
+  const P=S.plans[S.month]; if(!P)return; P.notes=P.notes||{}; const k=t.dataset.d+"|"+t.dataset.f; const v=t.value.trim();
+  if((P.notes[k]||"")===v)return; if(v)P.notes[k]=v; else delete P.notes[k]; save();
+  const det=t.closest("details"); if(det){det.classList.toggle("has",!!v);const sm=det.querySelector("summary");if(sm)sm.textContent=v?"Not: "+(v.length>60?v.slice(0,60)+"…":v):"+ Not ekle"}
+}
+let noteT=null;
+document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.act==="vnote"){clearTimeout(noteT);const t=e.target;noteT=setTimeout(()=>saveNote(t),600)}});
+function moveNote(P,fromKey,toKey){if(!P.notes||!P.notes[fromKey])return;P.notes[toKey]=P.notes[fromKey];delete P.notes[fromKey]}
+function excludeModal(){
+  const [y,mo]=S.month.split("-").map(Number); const sk=(S.skip&&S.skip[S.month])||{};
+  const fs=S.firms.filter(hasLoc).slice().sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+  openModal(`<h2 style="font-size:24px">Plana dahil edilecek firmalar · ${TRM[mo-1]} ${y}</h2>
+    <p class="hint" style="margin:0">İşareti kaldırdığınız firmalar bu ayın <b>otomatik planına alınmaz</b>; sıklık uyarılarında da görünmez. Seçim yalnızca bu ay için geçerlidir. Bir firmayı her ay hariç tutmak için firmayı düzenleyip “Pasif” yapın.</p>
+    <div class="row"><input type="text" id="incq" placeholder="Firma ara…" class="grow" aria-label="Firma ara"><button class="btn small" data-act="incAll">Tümünü seç</button><button class="btn small" data-act="incNone">Hiçbirini</button></div>
+    <ul class="inc-list">${fs.map(f=>`<li class="${f.paused?"off":""}" data-name="${esc(f.name.toLocaleLowerCase("tr"))}"><label><input type="checkbox" data-inc="${f.id}" ${!f.paused&&!sk[f.id]?"checked":""} ${f.paused?"disabled":""}><span class="grow">${esc(f.name)}</span>${f.paused?`<span class="chip">Pasif</span>`:`<span class="hint num">${needOf(f)}×</span>`}</label></li>`).join("")}</ul>
+    ${S.plans[S.month]?`<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="incRemove" checked> Hariç tuttuklarımı mevcut plandan da çıkar</label>`:""}
+    <div class="row"><span class="hint" id="incCount"></span><span class="grow"></span><button class="btn" data-act="close">Vazgeç</button><button class="btn primary" data-act="saveExclude">Kaydet</button></div>`);
+  incCount();
+}
+function incCount(){const all=[...document.querySelectorAll("[data-inc]:not([disabled])")];const el=$("#incCount");if(el)el.textContent=`${all.filter(x=>x.checked).length}/${all.length} firma dahil`}
+document.addEventListener("input",e=>{if(e.target.id==="incq"){const q=e.target.value.toLocaleLowerCase("tr").trim();document.querySelectorAll(".inc-list li").forEach(li=>{li.style.display=!q||li.dataset.name.includes(q)?"":"none"})}});
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.inc)incCount()});
+function saveExclude(){
+  S.skip=S.skip||{}; const sk={}; let n=0;
+  document.querySelectorAll("[data-inc]:not([disabled])").forEach(x=>{if(!x.checked){sk[x.dataset.inc]=1;n++}});
+  if(n)S.skip[S.month]=sk; else delete S.skip[S.month];
+  let removed=0; const rm=$("#incRemove"); const P=S.plans[S.month];
+  if(rm&&rm.checked&&P){for(const d in P.days){const before=P.days[d].length;P.days[d]=P.days[d].filter(id=>{const f=S.firms.find(z=>z.id===id);return !f||!isExcluded(f)});removed+=before-P.days[d].length;if(!P.days[d].length)delete P.days[d];else P.days[d]=bestOrder(P.days[d])}}
+  S.demo=false; save(); closeModal(); render();
+  toast(`${n} firma bu ay hariç${removed?` · ${removed} ziyaret plandan çıkarıldı`:""}${S.plans[S.month]&&!removed?" · planı yeniden oluşturabilirsiniz":""}`);
+}
+function hoursPanel(){
+  const st=S.settings; const h2o=hasLoc(st.home)&&hasLoc(st.office)?tt(st.home,st.office):0; const dur=v=>v<60?v+" dk":(Math.floor(v/60)+" sa"+(v%60?" "+v%60+" dk":""));
+  return `<details class="hours card" style="margin-top:10px;padding:12px;background:var(--soft)" ${S.hoursOpen?"open":""} id="hoursBox">
+    <summary>Saatler <span class="chip">${st.viaOffice?"Evden "+fmt(toMin(st.officeArrive)-h2o)+" · Ofis "+esc(st.officeArrive)+"–"+esc(st.officeLeave):"Evden "+esc(st.officeLeave)}</span><span class="chip">${limitMode()==="home"?"Eve en geç ":"Son çıkış en geç "}${esc(limitTime())}</span><span class="chip">Ziyaret ${dur(st.visitMin)}</span><span class="hint" style="font-weight:400">düzenle</span></summary>
+    <div class="grid2">
+      ${st.viaOffice?`<label class="f" for="gh-hl">Evden çıkış<input type="time" id="gh-hl" data-gh="homeLeave" value="${fmt(toMin(st.officeArrive)-h2o)}"></label>
+      <label class="f" for="gh-oa">Ofise varış<input type="time" id="gh-oa" data-gh="officeArrive" value="${esc(st.officeArrive)}"></label>`:""}
+      <label class="f" for="gh-ol">${st.viaOffice?"Ofisten çıkış":"Evden çıkış"}<input type="time" id="gh-ol" data-gh="officeLeave" value="${esc(st.officeLeave)}"></label>
+      ${st.viaOffice?`<label class="f" for="gh-dl">Ofise uğranmayan günlerde evden çıkış<input type="time" id="gh-dl" data-gh="directLeave" value="${esc(st.directLeave||"08:30")}"></label>`:""}
+      <label class="f" for="gh-lt">${limitMode()==="home"?"Eve en geç varış":"Son firmadan en geç çıkış"}<input type="time" id="gh-lt" data-gh="limitTime" value="${esc(limitTime())}"></label>
+      <label class="f" for="gh-lm">Bitiş kuralı<select id="gh-lm" data-gh="limitMode"><option value="leave" ${limitMode()==="leave"?"selected":""}>Son firmadan çıkış</option><option value="home" ${limitMode()==="home"?"selected":""}>Eve varış</option></select></label>
+      <label class="f" for="gh-vm">Varsayılan ziyaret süresi<select id="gh-vm" data-gh="visitMin">${durOptions(st.visitMin,-1)}</select></label>
+    </div>
+    <div class="row"><span class="hint grow">Değişiklik tüm günlere hemen yansır (güne özel değiştirdiğiniz saatler hariç). Firmalara özel süreler için: <button class="linkbtn" data-act="bulkDur">süreleri toplu düzenle</button></span></div>
+  </details>`;
+}
+function applyGlobalHour(t){
+  const st=S.settings,k=t.dataset.gh,v=t.value; if(!v)return;
+  if(k==="homeLeave")st.officeArrive=fmt(toMin(v)+tt(st.home,st.office));
+  else if(k==="officeArrive"){st.officeArrive=v;if(toMin(st.officeLeave)<toMin(v))st.officeLeave=v}
+  else if(k==="officeLeave")st.officeLeave=v;
+  else if(k==="limitTime"){if(limitMode()==="home")st.homeBy=v;else st.lastLeave=v}
+  else if(k==="limitMode")st.limitMode=v;
+  else if(k==="directLeave")st.directLeave=v;
+  else if(k==="visitMin")st.visitMin=+v;
+  S.hoursOpen=true; S.demo=false; save(); render();
+  const P=S.plans[S.month]; const late=P?Object.keys(P.days).filter(d=>sched(P.days[d],d).late).length:0;
+  toast(`Saatler güncellendi${late?` · ${late} gün sınırı aşıyor, planı yeniden oluşturabilirsiniz`:""}`);
+}
+document.addEventListener("toggle",e=>{if(e.target.id==="hoursBox")S.hoursOpen=e.target.open},true);
+function durModal(){
+  const fs=S.firms.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+  openModal(`<h2 style="font-size:24px">Ziyaret süreleri</h2>
+    <p class="hint" style="margin:0">Her firma için ortalama süreyi girin. Boş bırakılan firmalarda varsayılan süre (<b>${S.settings.visitMin} dk</b>) kullanılır. Tek bir ziyaretin süresini plandaki gün kartından değiştirebilirsiniz.</p>
+    <div class="row"><label class="f" for="bd-def" style="flex-direction:row;align-items:center;gap:6px">Varsayılan<input type="number" id="bd-def" min="10" step="5" value="${S.settings.visitMin}" style="width:80px"> dk</label>
+      <span class="grow"></span><input type="text" id="bdq" placeholder="Firma ara…" aria-label="Firma ara" style="max-width:180px"></div>
+    <div class="row" style="gap:6px"><button class="btn small" data-act="durAll">Tümünü seç</button><button class="btn small" data-act="durNone">Seçimi kaldır</button><span class="grow"></span>
+      <span class="hint">Seçililere</span><input type="number" id="bd-val" min="10" step="5" placeholder="dk" style="width:80px"><button class="btn small primary" data-act="durApply">uygula</button></div>
+    <div style="max-height:46vh;overflow:auto"><table class="dtab"><tbody>${fs.map(f=>`<tr data-bd="${f.id}" data-name="${esc(f.name.toLocaleLowerCase("tr"))}"><td style="width:28px"><input type="checkbox" aria-label="Seç"></td><td>${esc(f.name)}</td><td style="text-align:right"><input type="number" min="10" step="5" value="${f.visitMin||""}" placeholder="${S.settings.visitMin}" aria-label="${esc(f.name)} süresi"> dk</td></tr>`).join("")}</tbody></table></div>
+    <div class="row"><button class="btn small ghost" data-act="durClear">Hepsini varsayılana döndür</button><span class="grow"></span><button class="btn" data-act="close">Vazgeç</button><button class="btn primary" data-act="saveDur">Kaydet</button></div>`);
+}
+document.addEventListener("input",e=>{if(e.target.id==="bdq"){const q=e.target.value.toLocaleLowerCase("tr").trim();document.querySelectorAll("[data-bd]").forEach(r=>{r.style.display=!q||r.dataset.name.includes(q)?"":"none"})}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="durClear"]');if(b)document.querySelectorAll("[data-bd] input[type=number]").forEach(i=>i.value="")});
+function saveDurModal(){
+  const def=+$("#bd-def").value; if(def>=10)S.settings.visitMin=def; let n=0;
+  document.querySelectorAll("[data-bd]").forEach(r=>{const f=S.firms.find(z=>z.id===r.dataset.bd);const v=+r.querySelector("input[type=number]").value;const nv=v>=10&&v!==S.settings.visitMin?v:null;if((f.visitMin||null)!==nv){f.visitMin=nv;n++}});
+  S.demo=false; save(); closeModal(); render(); toast(`Süreler kaydedildi${n?` · ${n} firma güncellendi`:""} · planı yeniden oluşturabilirsiniz`);
+}
+/* ---------- share a read-only snapshot by link (no server: data travels inside the link) ---------- */
+const b64u={enc:u8=>{let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")},
+  dec:t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const s=atob(t);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
+async function packJSON(obj){const raw=new TextEncoder().encode(JSON.stringify(obj));
+  if(window.CompressionStream){const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"));return "z"+b64u.enc(new Uint8Array(await new Response(cs).arrayBuffer()))}
+  return "j"+b64u.enc(raw)}
+async function unpackJSON(t){const kind=t[0],u=b64u.dec(t.slice(1));
+  if(kind==="z"){const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return JSON.parse(await new Response(ds).text())}
+  return JSON.parse(new TextDecoder().decode(u))}
+function snapshot(opt){
+  const P=S.plans[S.month]; const st=S.settings; const r6=x=>Math.round(x*1e5)/1e5;
+  const days=Object.keys(P.days).sort().map(ds=>{const s=sched(P.days[ds],ds);const c=dayCfg(ds);const h2o=hasLoc(st.office)&&hasLoc(st.home)?tt(st.home,st.office):0;
+    return {d:ds,dr:c.direct?1:0,hl:c.direct?c.directLeave:fmt(toMin(c.officeArrive)-h2o),oa:c.direct?"":c.officeArrive,ol:c.direct?"":c.officeLeave,ld:fmt(s.lastDep),he:fmt(s.end),
+      i:s.stops.map(x=>{const o={n:x.f.name,a:fmt(x.arr),e:fmt(x.dep),la:r6(x.f.lat),lo:r6(x.f.lng)};if(x.f.extra)o.x=1;if(P.done[ds+"|"+x.id])o.ok=1;const nt=(P.notes||{})[ds+"|"+x.id];if(opt.notes&&nt)o.nt=nt;return o})}});
+  const snap={v:1,m:S.month,t:Date.now(),by:(opt.by||"").slice(0,40),days};
+  if(hasLoc(st.office))snap.of=[r6(st.office.lat),r6(st.office.lng)];
+  if(opt.home&&hasLoc(st.home))snap.hm=[r6(st.home.lat),r6(st.home.lng)];
+  return snap;
+}
+function shareModal(){
+  openModal(`<h2 style="font-size:24px">Planı paylaş</h2>
+    <p class="hint" style="margin:0">Bir link oluşturulur. Linki açan kişi bu ayın planını telefonunda ya da bilgisayarında <b>salt okunur</b> görür; uygulamayı kurmasına gerek yoktur. Link o anki planın bir kopyasıdır: planı değiştirirseniz yeni link gönderin.</p>
+    <label class="f" for="sh-by">Paylaşan (isteğe bağlı)<input type="text" id="sh-by" value="${esc(S.settings.shareName||"")}" placeholder="ör. Emir – Servis"></label>
+    <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="sh-notes"> Ziyaret notlarını da göster</label>
+    <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="sh-home"> Ev konumunu dahil et (rotalar evden başlar/biter)</label>
+    <p class="hint" style="margin:0">Ev konumunuz varsayılan olarak paylaşılmaz; rotalar ofisten başlar.</p>
+    <div id="sh-out"></div>
+    <div class="row"><span class="grow"></span><button class="btn" data-act="close">Kapat</button><button class="btn primary" data-act="shareMake">Link oluştur</button></div>`);
+}
+async function shareMake(){
+  const by=$("#sh-by").value.trim(); S.settings.shareName=by; save();
+  const snap=snapshot({by,notes:$("#sh-notes").checked,home:$("#sh-home").checked});
+  const url=location.origin+location.pathname+"#paylasim="+await packJSON(snap);
+  const [y,mo]=S.month.split("-").map(Number); const title=`Servis planı – ${TRM[mo-1]} ${y}`;
+  $("#sh-out").innerHTML=`<label class="f" for="sh-url">Paylaşım linki<input type="text" id="sh-url" readonly value="${esc(url)}"></label>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="shareSend">Gönder…</button><button class="btn" data-act="shareCopy">Linki kopyala</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(title+"\n"+url)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Önizle</a></div>
+    <p class="hint" style="margin:6px 0 0">${location.protocol==="file:"?"<b>Uyarı:</b> uygulamayı bilgisayardaki dosyadan açtığınız için bu link başka cihazda açılmaz. Paylaşmak için uygulamanın internet adresini (Netlify) kullanın.":"Link uzunluğu: "+url.length+" karakter."}</p>`;
+  window._shareUrl=url; window._shareTitle=title;
+}
+async function showShared(){
+  document.body.classList.add("shared");
+  const m=$("#main"); m.innerHTML=`<div class="card empty">Plan açılıyor…</div>`;
+  let snap; try{snap=await unpackJSON(location.hash.slice("#paylasim=".length))}catch(e){m.innerHTML=`<div class="card empty">Bu paylaşım linki açılamadı. Link eksik kopyalanmış olabilir; gönderen kişiden yeniden isteyin.</div>`;return}
+  const [y,mo]=snap.m.split("-").map(Number);
+  const pt=a=>a?{lat:a[0],lng:a[1]}:null; const of=pt(snap.of), hm=pt(snap.hm);
+  const dd=ds=>{const d=new Date(ds+"T12:00");return `${d.getDate()} ${TRM[d.getMonth()]} ${TRD[d.getDay()]}`};
+  const total=snap.days.reduce((a,d)=>a+d.i.length,0), done=snap.days.reduce((a,d)=>a+d.i.filter(x=>x.ok).length,0);
+  const route=d=>{const pts=d.i.map(x=>x.la+","+x.lo);const o=d.dr?(hm||null):(of||hm);const dest=hm;
+    const origin=o?o.lat+","+o.lng:pts[0]; const destination=dest?dest.lat+","+dest.lng:pts[pts.length-1];
+    const wp=pts.slice(o?0:1, dest?pts.length:pts.length-1);
+    return {g:gRoute(origin,destination,wp),a:aRoute(origin,destination,wp)}};
+  m.innerHTML=`<section class="card"><div class="row"><div class="grow"><div class="hint">Paylaşılan servis planı${snap.by?" · "+esc(snap.by):""}</div><h2 style="font-size:30px">${TRM[mo-1]} ${y}</h2>
+      <div class="hint">${snap.days.length} saha günü · ${total} ziyaret${done?` · ${done} tamamlandı`:""} · ${new Date(snap.t).toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short"})} itibarıyla</div></div>
+      <button class="btn" data-act="print">Yazdır / PDF</button></div>
+      <p class="hint" style="margin:10px 0 0">Bu sayfa salt okunurdur; planın paylaşıldığı andaki kopyasıdır.</p></section>
+    <section class="days">${snap.days.map(d=>`<article class="day"><div class="day-h"><h3 class="num">${dd(d.d)}</h3><span class="grow"></span><span class="chip ok">Çıkış ${d.ld} · Eve ${d.he}</span></div>
+      <div style="padding:10px 14px"><ul class="tl">
+        <li class="leg"><span class="t">${d.hl}</span><span class="e">Evden çıkış${d.dr?" · doğrudan firmaya":""}</span></li>
+        ${d.dr?"":`<li><span class="t">${d.oa}</span><span class="e">Ofis</span></li><li class="leg"><span class="t">${d.ol}</span><span class="e">Ofisten çıkış</span></li>`}
+        ${d.i.map((x,k)=>`<li class="stop ${x.ok?"done":""}"><span class="t">${x.a}</span><span class="e"><span class="nm">${k+1}. <a href="https://www.google.com/maps/search/?api=1&query=${x.la},${x.lo}" target="_blank" rel="noopener">${esc(x.n)}</a></span> <span class="hint time">${x.a}–${x.e}</span>${x.x?` <span class="chip amb">Ek</span>`:""}${x.ok?` <span class="chip ok">Tamamlandı</span>`:""}${x.nt?`<div class="fnote">Not: ${esc(x.nt)}</div>`:""}</span></li>`).join("")}
+        <li class="home"><span class="t">${d.he}</span><span class="e">Eve varış</span></li></ul></div>
+      <div class="day-f">${(r=>routeButtons(r.g,r.a))(route(d))}</div></article>`).join("")}</section>
+    <p class="hint" style="text-align:center">Servis Rotası ile hazırlandı · <a href="${location.pathname}#plan">kendi planınızı yapın</a></p>`;
+}
+/* ---------- beta: version, feedback, first-run guide ---------- */
+const APP_VERSION="1.14.1";
+document.getElementById("appver").textContent="v"+APP_VERSION;
+function feedbackModal(pre){
+  openModal(`<h2 style="font-size:24px">Geri bildirim</h2>
+    <p class="hint" style="margin:0">Deneme sürümünü kullandığınız için teşekkürler. Önerinizi, karşılaştığınız hatayı ya da sorunuzu yazın; doğrudan geliştiriciye ulaşır.</p>
+    <label class="f" for="fb-tur">Konu<select id="fb-tur"><option>Öneri</option><option ${pre==="hata"?"selected":""}>Hata</option><option>Soru</option><option>Diğer</option></select></label>
+    <label class="f" for="fb-msg">Mesajınız<textarea id="fb-msg" style="font-family:var(--body);font-size:15px;min-height:120px" placeholder="Ne oldu, ne bekliyordunuz? Hangi ekrandaydınız?"></textarea></label>
+    <label class="f" for="fb-ile">Size nasıl ulaşalım? (isteğe bağlı)<input type="text" id="fb-ile" value="${esc(S.settings.fbContact||"")}" placeholder="Ad, telefon ya da e-posta"></label>
+    <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="fb-ozet" checked> Teknik özeti ekle (sürüm, cihaz, firma ve plan sayıları – firma adları ve konumlar gönderilmez)</label>
+    <div class="row"><span class="hint grow" id="fb-st"></span><button class="btn" data-act="close">Vazgeç</button><button class="btn primary" data-act="fbSend">Gönder</button></div>`);
+}
+function fbSummary(){const P=S.plans[S.month];return `firma=${S.firms.length}; plan_gun=${P?Object.keys(P.days).length:0}; ay=${S.month}; kural=${limitMode()}; ofis=${S.settings.viaOffice?1:0}; ornek=${S.demo?1:0}`}
+async function postFeedback(d){
+  const body=new URLSearchParams({"form-name":"geri-bildirim",...d}).toString();
+  const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body}); if(!r.ok)throw new Error("HTTP "+r.status);
+}
+async function fbSend(){
+  const msg=$("#fb-msg").value.trim(); if(msg.length<3){toast("Lütfen mesajınızı yazın");return}
+  const d={tur:$("#fb-tur").value,mesaj:msg,iletisim:$("#fb-ile").value.trim(),surum:"v"+APP_VERSION,cihaz:navigator.userAgent.slice(0,180),ozet:$("#fb-ozet").checked?fbSummary():""};
+  S.settings.fbContact=d.iletisim; save();
+  if(location.protocol==="file:"){toast("Geri bildirim yalnızca uygulamanın internet adresinden gönderilebilir");return}
+  $("#fb-st").textContent="Gönderiliyor…";
+  try{await postFeedback(d);closeModal();toast("Teşekkürler, geri bildiriminiz gönderildi")}
+  catch(e){S.fbQueue=(S.fbQueue||[]).concat(d);save();closeModal();toast("Şu an gönderilemedi; internet gelince otomatik gönderilecek")}
+}
+async function flushFeedback(){ if(!S.fbQueue||!S.fbQueue.length||!navigator.onLine||location.protocol==="file:")return;
+  const q=S.fbQueue.slice(); for(const d of q){try{await postFeedback(d);S.fbQueue=S.fbQueue.filter(x=>x!==d);save()}catch(e){return}} if(q.length)toast("Bekleyen geri bildiriminiz gönderildi") }
+window.addEventListener("online",flushFeedback); setTimeout(flushFeedback,3000);
+
+let OB=0, OB_MAX=0;
+function onboard(step){
+  OB=step||0; OB_MAX=Math.max(OB_MAX,OB); const st=S.settings; const names=["Hoş geldiniz","Konumlar","Saatler","Firmalar"];
+  const dots=`<div class="steps" role="tablist">${[0,1,2,3].map(i=>`<button class="stepb ${i<=OB?"on":""} ${i===OB?"cur":""}" data-act="obGo" data-s="${i}" ${i>OB_MAX?"disabled":""} title="${i+1}. ${names[i]}" aria-label="${i+1}. adım: ${names[i]}"><i></i><span>${names[i]}</span></button>`).join("")}</div>`;
+  if(OB===0)openModal(`${dots}<h2 style="font-size:26px">Servis Rotası'na hoş geldiniz</h2>
+    <p style="margin:0">Düzenli ziyaret ettiğiniz firmaları bir kez girin; uygulama ayın planını <b>bölge bölge</b>, mesai saatlerinize göre hazırlasın. Sonra günleri sürükleyerek ya da dokunarak istediğiniz gibi düzenleyin.</p>
+    <ul class="hint" style="margin:0;padding-left:18px"><li>Verileriniz yalnızca bu cihazda saklanır, hiçbir sunucuya gönderilmez.</li><li>İnternet olmadan da çalışır; telefonun ana ekranına eklenebilir.</li><li>Bu bir <b>deneme sürümü</b>: üstteki “Geri bildirim” ile görüşlerinizi iletin.</li></ul>
+    <p class="hint" style="margin:0">Kurulum 3 adım, yaklaşık 2 dakika.</p>
+    <div class="row"><button class="btn ghost" data-act="obSkip">Şimdilik örneklerle bak</button><span class="grow"></span><button class="btn primary" data-act="obNext">Başlayalım</button></div>`);
+  else if(OB===1)openModal(`${dots}<h2 style="font-size:24px">1. Ev ve ofis konumu</h2>
+    <p class="hint" style="margin:0">Günlük rotalar buradan başlar ve biter. Oradaysanız “Buradayım”a dokunun ya da koordinat / Plus Code yapıştırın.</p>
+    ${locField("ob-home","Ev",S.demo&&!st.locSet?null:st.home)}
+    <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="ob-via" ${st.viaOffice?"checked":""}> Sabahları önce ofise uğruyorum</label>
+    <div id="ob-officebox" ${st.viaOffice?"":"hidden"}>${locField("ob-office","Ofis",S.demo&&!st.locSet?null:st.office)}</div>
+    <div class="row"><button class="btn ghost" data-act="obBack">Geri</button><span class="grow"></span><button class="btn primary" data-act="obSaveLoc">Devam</button></div>`);
+  else if(OB===2)openModal(`${dots}<h2 style="font-size:24px">2. Saatleriniz</h2>
+    <div class="grid2">
+      ${st.viaOffice?`<label class="f" for="ob-oa">Ofise varış<input type="time" id="ob-oa" value="${esc(st.officeArrive)}"></label><label class="f" for="ob-ol">Ofisten çıkış<input type="time" id="ob-ol" value="${esc(st.officeLeave)}"></label>`
+        :`<label class="f" for="ob-ol">Evden çıkış<input type="time" id="ob-ol" value="${esc(st.officeLeave)}"></label>`}
+      <label class="f" for="ob-ll">Son firmadan en geç çıkış<input type="time" id="ob-ll" value="${esc(st.lastLeave||"17:00")}"></label>
+      <label class="f" for="ob-vm">Bir firmada ortalama süre<select id="ob-vm">${durOptions(st.visitMin,-1)}</select></label>
+    </div>
+    <p class="hint" style="margin:0">Hepsini sonra “Saatler” panelinden, günlere özel olarak da değiştirebilirsiniz.</p>
+    <div class="row"><button class="btn ghost" data-act="obBack">Geri</button><span class="grow"></span><button class="btn primary" data-act="obSaveHours">Devam</button></div>`);
+  else openModal(`${dots}<h2 style="font-size:24px">3. Firmalarınızı ekleyin</h2>
+    <div class="obopt">
+      <button class="btn" data-act="obImport"><span><b>Excel'den yapıştır</b><small>Firma adı ve konum sütunlarını kopyalayıp yapıştırın – en hızlısı</small></span></button>
+      <button class="btn" data-act="obAdd"><span><b>Tek tek ekle</b><small>Firmanın kapısındayken “Buradayım” ile konumu tek dokunuşla alın</small></span></button>
+      <button class="btn" data-act="obDemo"><span><b>Önce örneklerle deneyeyim</b><small>Örnek firmalarla planlamayı görün; sonra kendi listenize geçin</small></span></button>
+    </div>
+    <div class="row"><button class="btn ghost" data-act="obBack">Geri</button><span class="grow"></span><button class="btn ghost" data-act="obSkip">Şimdilik atla</button></div>`);
+  OB_OPEN=true;
+}
+function obDone(){S.onboarded=true;save()}
+const _openModal=openModal; openModal=function(h){_openModal(h);OB_OPEN=/class="steps"/.test(h)};
+/* ---------- service forms (photos / PDFs) kept in this device's IndexedDB ---------- */
+let _db=null;
+function idb(){return _db||(_db=new Promise((ok,no)=>{const r=indexedDB.open("servisRotasiFiles",1);r.onupgradeneeded=()=>{const st=r.result.createObjectStore("forms",{keyPath:"id"});st.createIndex("firm","firmId")};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function formsTx(mode,fn){const db=await idb();return new Promise((ok,no)=>{const tx=db.transaction("forms",mode);const st=tx.objectStore("forms");const res=fn(st);tx.oncomplete=()=>ok(res&&res.result!==undefined?res.result:res);tx.onerror=()=>no(tx.error)})}
+const formsPut=r=>formsTx("readwrite",st=>st.put(r));
+const formsDel=id=>formsTx("readwrite",st=>st.delete(id));
+const formsAll=()=>formsTx("readonly",st=>st.getAll());
+const formsOf=async fid=>(await formsAll()).filter(x=>x.firmId===fid).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.added-a.added);
+async function formsDeleteFirm(fid){try{for(const x of await formsOf(fid))await formsDel(x.id)}catch(e){}}
+function blobToDataURL(b){return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}
+async function shrinkImage(file){
+  if(!file.type.startsWith("image/")||file.type==="image/gif")return file;
+  try{const bmp=await createImageBitmap(file);const max=2000;const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    if(k===1&&file.size<1.5e6)return file;
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const out=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.82));return out&&out.size<file.size?new File([out],file.name.replace(/\.\w+$/,"")+".jpg",{type:"image/jpeg"}):file}catch(e){return file}
+}
+async function addForms(fid,files,date){
+  let n=0; for(const f of files){const b=await shrinkImage(f);await formsPut({id:uid()+uid(),firmId:fid,date:date||todayStr(),name:f.name||"servis-formu",type:b.type||f.type,size:b.size,added:Date.now(),blob:b});n++}
+  toast(`${n} servis formu eklendi${firmById(fid)?" · "+firmById(fid).name:""}`);
+  const box=document.getElementById("m-forms"); if(box)renderFormList(box,fid);
+  if(view==="rehber")fillDirectoryForms(); else if(view==="plan")markFormCounts();
+}
+const fmtSize=b=>b>1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB";
+async function renderFormList(box,fid){
+  let L=[];try{L=await formsOf(fid)}catch(e){box.innerHTML=`<span class="hint">Bu tarayıcı dosya saklamaya izin vermiyor.</span>`;return}
+  box.innerHTML=L.length?`<ul class="flist">${L.map(x=>`<li><span class="ficon">${x.type==="application/pdf"?"PDF":"FOTO"}</span><span class="grow"><b>${x.date.split("-").reverse().join(".")}</b> <span class="hint">${esc(x.name)} · ${fmtSize(x.size)}</span></span>
+    <button class="btn small" data-act="formView" data-id="${x.id}">Aç</button><button class="btn small ghost danger" data-act="formDel" data-id="${x.id}" data-firm="${fid}" title="Sil">Sil</button></li>`).join("")}</ul>`:`<span class="hint">Henüz servis formu yok.</span>`;
+}
+async function formView(id){
+  const x=(await formsAll()).find(r=>r.id===id); if(!x)return; const url=URL.createObjectURL(x.blob); const f=firmById(x.firmId);
+  openModal(`<h2 style="font-size:22px">${esc(f?f.name:"Servis formu")} · ${x.date.split("-").reverse().join(".")}</h2>
+    ${x.type.startsWith("image/")?`<img src="${url}" alt="Servis formu" style="max-width:100%;border-radius:8px;border:1px solid var(--line)">`:`<iframe src="${url}" title="Servis formu" style="width:100%;height:60vh;border:1px solid var(--line);border-radius:8px"></iframe>`}
+    <div class="row"><a class="btn" href="${url}" target="_blank" rel="noopener">Yeni sekmede aç</a><button class="btn" data-act="formShare" data-id="${id}">Paylaş / indir</button><span class="grow"></span><button class="btn" data-act="close">Kapat</button></div>`);
+}
+async function formShare(id){const x=(await formsAll()).find(r=>r.id===id);if(!x)return;const f=firmById(x.firmId);const nm=((f?f.name:"servis")+"_"+x.date+"_"+x.name).replace(/[^\wçğıöşüÇĞİÖŞÜ.\- ]/g,"_");await shareOrDownload(nm,x.blob,x.type)}
+async function markFormCounts(){ let all=[];try{all=await formsAll()}catch(e){return}
+  document.querySelectorAll("[data-formcount]").forEach(el=>{const [d,fid]=el.dataset.formcount.split("|");const n=all.filter(x=>x.firmId===fid&&x.date===d).length;el.textContent=n?`Form (${n})`:"+ Form";el.classList.toggle("has",!!n)}) }
+document.addEventListener("change",async e=>{const t=e.target; if(t.dataset&&t.dataset.formfile&&t.files&&t.files.length){const fs=[...t.files];t.value="";await addForms(t.dataset.formfile,fs,t.dataset.date||todayStr())}});
+
+/* ---------- directory (Rehber): every firm with all its details ---------- */
+function directoryView(){
+  const c=planCounts(S.month); const fs=S.firms.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+  const tel=v=>v?`<a href="tel:${esc(v.replace(/[^\d+]/g,""))}">${esc(v)}</a>`:"";
+  return `<section class="card"><div class="row"><h2 class="grow" style="font-size:26px">Firma rehberi <span class="hint num" style="font-family:var(--body);font-size:15px">${fs.length}</span></h2>
+    <input type="text" id="dirq" placeholder="Firma, kişi, telefon ara…" aria-label="Rehberde ara" style="max-width:260px"><button class="btn primary" data-act="add">Firma ekle</button></div>
+    <p class="hint" style="margin:6px 0 0">Tüm firmalarınız iletişim bilgileri, ziyaret düzeni ve servis formlarıyla. Telefona dokunarak arayabilir, adrese dokunarak haritada açabilirsiniz.</p></section>
+    ${fs.length?`<section class="dir">${fs.map(f=>{const L=lastInfo(f),h=c[f.id]||0,n=needOf(f);const dates=planDatesOf(f.id).map(d=>d.split("-").reverse().slice(0,2).join("."));
+      return `<article class="dcard" data-dir="${esc([f.name,f.contact,f.phone,f.phone2,f.email,f.address,f.note].filter(Boolean).join(" ").toLocaleLowerCase("tr"))}">
+        <div class="row" style="align-items:flex-start"><h3 class="grow" style="font-size:21px">${esc(f.name)}</h3>${f.paused?`<span class="chip">Pasif</span>`:""}<button class="btn small" data-act="edit" data-f="${f.id}">Düzenle</button></div>
+        <dl class="dl">
+          ${f.contact?`<dt>Yetkili</dt><dd>${esc(f.contact)}</dd>`:""}
+          ${f.phone||f.phone2?`<dt>Telefon</dt><dd>${[tel(f.phone),tel(f.phone2)].filter(Boolean).join(" · ")}</dd>`:""}
+          ${f.email?`<dt>E-posta</dt><dd><a href="mailto:${esc(f.email)}">${esc(f.email)}</a></dd>`:""}
+          ${f.address?`<dt>Adres</dt><dd>${esc(f.address)}</dd>`:""}
+          <dt>Konum</dt><dd>${hasLoc(f)?`<a href="${esc(navUrl(f))}" target="_blank" rel="noopener">Yol tarifi al</a> · <a href="https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lng}" target="_blank" rel="noopener">Google</a> · <a href="https://maps.apple.com/?ll=${f.lat},${f.lng}&q=${encodeURIComponent(f.name)}" target="_blank" rel="noopener">Apple</a> <span class="hint">${f.lat.toFixed(4)}, ${f.lng.toFixed(4)}</span>`:`<span class="loc-bad">Konum gerekli</span>`}</dd>
+          <dt>Ziyaret</dt><dd>Ayda ${n} · ${f.visitMin||S.settings.visitMin} dk · bu ay ${h}/${n} planlı${dates.length?` (${dates.join(", ")})`:""}</dd>
+          <dt>Son servis</dt><dd><span class="chip ${L.cls==="late"?"late":L.cls==="ok"?"ok":L.cls==="warn"?"amb":""}">${esc(L.txt)}</span></dd>
+          ${f.note?`<dt>Not</dt><dd>${esc(f.note)}</dd>`:""}
+          <dt>Servis formları</dt><dd><div data-dirforms="${f.id}"><span class="hint">…</span></div>
+            <label class="btn small" style="margin-top:6px">+ Form ekle<input type="file" data-formfile="${f.id}" accept="image/*,application/pdf" multiple hidden></label></dd>
+        </dl>
+        ${!f.contact&&!f.phone&&!f.email&&!f.address?`<p class="hint" style="margin:6px 0 0">İletişim bilgisi yok – “Düzenle” ile ekleyin.</p>`:""}
+      </article>`}).join("")}</section>`:`<div class="card empty">Henüz firma yok.</div>`}`;
+}
+async function fillDirectoryForms(){ let all=[];try{all=await formsAll()}catch(e){}
+  document.querySelectorAll("[data-dirforms]").forEach(el=>{const L=all.filter(x=>x.firmId===el.dataset.dirforms).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    el.innerHTML=L.length?L.slice(0,6).map(x=>`<button class="chip" data-act="formView" data-id="${x.id}" title="${esc(x.name)}">${x.type==="application/pdf"?"PDF":"Foto"} · ${x.date.split("-").reverse().join(".")}</button>`).join(" ")+(L.length>6?` <span class="hint">+${L.length-6}</span>`:""):`<span class="hint">Yok</span>`}) }
+document.addEventListener("input",e=>{if(e.target.id==="dirq"){const q=e.target.value.toLocaleLowerCase("tr").trim();document.querySelectorAll(".dcard").forEach(c=>{c.style.display=!q||c.dataset.dir.includes(q)?"":"none"})}});
+
+/* ---------- help ---------- */
+function helpModal(){
+  openModal(`<h2 style="font-size:24px">Yardım</h2>
+    <div class="obopt"><button class="btn" data-act="showGuide"><span><b>Tanıtım rehberini başlat</b><small>Ev/ofis konumu, saatler ve firma ekleme adımları</small></span></button></div>
+    <details class="sect" open><summary>Kısa ipuçları</summary><ul class="hint" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+      <li><b>Plan oluştur</b> firmaları bölge bölge günlere dağıtır; günleri sonra elle düzenleyebilirsiniz.</li>
+      <li>Havuzdaki bir firmaya dokunun, sonra takvimde bir güne dokunun: firma o güne eklenir. Mavi çerçeveli güne dokunmak çıkarır.</li>
+      <li>Gün kartındaki <b>↑ ↓</b> düğmeleri sırayı, saatlere dokunmak o günün saatlerini değiştirir.</li>
+      <li>Günün altındaki <b>“Bu güne eklenebilecek firmalar”</b> listesi yakındaki ve güzergahtaki firmaları önerir.</li>
+      <li>Ziyaret bitince kutucuğu işaretleyin; <b>+ Form</b> ile servis formunun fotoğrafını ekleyin.</li>
+      <li><b>Rehber</b> sekmesinde tüm firmalar iletişim bilgileri ve formlarıyla listelenir.</li>
+      <li>Verileriniz bu cihazdadır: Ayarlar'dan ayda bir <b>Yedek al</b>.</li></ul></details>
+    <div class="row"><button class="btn" data-act="feedback">Geri bildirim gönder</button><span class="grow"></span><button class="btn" data-act="close">Kapat</button></div>`);
+}
+/* ---------- manual planning: pool, drag & drop, tap-to-place, frequency guidance ---------- */
+let SEL=null; // selected firm id for tap-to-place
+function ensurePlan(){return S.plans[S.month]||(S.plans[S.month]={generatedAt:Date.now(),days:{},done:{},unplaced:[],manual:true})}
+function isExcluded(f,month){month=month||S.month;return !!(f.paused||(S.skip&&S.skip[month]&&S.skip[month][f.id]))}
+function excludedCount(){return S.firms.filter(f=>hasLoc(f)&&isExcluded(f)).length}
+function planCounts(month){const P=S.plans[month];const c={};if(P)for(const d in P.days)for(const id of P.days[d])c[id]=(c[id]||0)+1;return c}
+function planDatesOf(fid){const P=S.plans[S.month];if(!P)return[];return Object.keys(P.days).sort().filter(d=>P.days[d].includes(fid))}
+function needOf(f){return Math.max(1,Math.min(4,f.freq||1))}
+function suggestDays(fid,count){
+  const P=S.plans[S.month]||{days:{}}; const f=firmById(fid); if(!f||!hasLoc(f))return[];
+  const fq=needOf(f); const W=workDays(S.month).filter(d=>d>=monthStart(S.month)); if(!W.length)return[];
+  const have=planDatesOf(fid); const out=[];
+  const chunks=[];for(let i=0;i<fq;i++)chunks.push(W.slice(Math.round(i*W.length/fq),Math.round((i+1)*W.length/fq)));
+  const costOn=d=>{const cur=P.days[d]||[];if(cur.includes(fid))return null;const ord=bestOrder(cur.concat(fid));const sc=sched(ord,d);if(sc.late)return null;const e=sc.end;return cur.length?e-sched(cur,d).end:600+e};
+  for(const ch of chunks){ if(out.length>=count)break; if(ch.some(d=>have.includes(d)))continue;
+    let best=null; for(const d of ch){const c=costOn(d);if(c!==null&&(!best||c<best.c))best={d,c}} if(best)out.push(best.d) }
+  if(out.length<count){ const taken=have.concat(out);
+    const cand=W.filter(d=>!taken.includes(d)).map(d=>({d,c:costOn(d),gap:taken.length?Math.min(...taken.map(t=>Math.abs(daysBetween(t,d)))):99})).filter(x=>x.c!==null).sort((a,b)=>b.gap-a.gap||a.c-b.c);
+    for(const x of cand){if(out.length>=count)break;out.push(x.d)} }
+  return out.sort();
+}
+// days that suit a firm for manual placement: same area first, must fit the day limit, keep spacing for multi-visit firms
+function nearDays(fid,n){
+  n=n||3; const P=S.plans[S.month]||{days:{}}; const f=firmById(fid); if(!f||!hasLoc(f))return[];
+  const have=planDatesOf(fid), need=needOf(f), gap=need>1?Math.floor(30/need/2):0;
+  const W=workDays(S.month).filter(d=>d>=monthStart(S.month));
+  const days=[...new Set(W.concat(Object.keys(P.days)))].sort();
+  const drv=x=>x.stops.reduce((a,y)=>a+y.leg,0)+x.back;
+  const all=[];
+  for(const d of days){
+    const cur=P.days[d]||[]; if(cur.includes(fid))continue;
+    if(gap&&have.some(h=>Math.abs(daysBetween(h,d))<gap))continue;
+    const ord=bestOrder(cur.concat(fid),d); const sc=sched(ord,d);
+    const over=sc.late?(limitMode()==="home"?sc.end:sc.lastDep)-toMin(sc.limit):0;
+    if(cur.length){
+      const old=sched(cur,d); let nk=1e9,nn=null; for(const id of cur){const g=firmById(id);if(!g||!hasLoc(g))continue;const k=km(f,g);if(k<nk){nk=k;nn=g}}
+      all.push({d,add:drv(sc)-drv(old),km:nk,near:nn?nn.name:"",empty:false,over,score:(drv(sc)-drv(old))+2*nk});
+    } else all.push({d,add:drv(sc),km:null,near:"",empty:true,over,score:drv(sc)+90});
+  }
+  const ok=all.filter(o=>!o.over).sort((a,b)=>a.score-b.score);
+  const res=[];
+  for(const o of ok){ if(res.length>=n)break; if(o.empty&&res.some(r=>r.empty))continue; if(o.empty&&res.some(r=>!r.empty&&r.km<15))continue; res.push(o) }
+  // the closest same-area day, even if it would run past the limit (user can shorten visits)
+  const close=all.filter(o=>o.over&&!o.empty).sort((a,b)=>a.km-b.km||a.over-b.over)[0];
+  const bestKm=Math.min(...res.filter(r=>!r.empty).map(r=>r.km),1e9);
+  if(close&&close.km<Math.min(15,bestKm)){ if(res.length>=n)res.pop(); res.unshift(close) }
+  return res;
+}
+function nearLabel(o){return (o.empty?"boş gün":(o.near?`yakında: ${o.near} (${o.km<1?"<1":Math.round(o.km)} km)`:""))+(o.over?` · sınırı ${o.over} dk aşar`:"")}
+function addFirmToDay(fid,d,quiet){
+  const f=firmById(fid); if(!f)return false; const P=ensurePlan();
+  const cur=P.days[d]||[]; if(cur.includes(fid)){if(!quiet)toast(`${f.name} zaten ${d.split("-").reverse().slice(0,2).join(".")} gününde`);return false}
+  P.days[d]=arrange(d,cur.concat(fid),fid);
+  if(!quiet){
+    const s=sched(P.days[d],d); const have=planDatesOf(fid).length, need=needOf(f);
+    let msg=`${f.name} → ${d.split("-").reverse().slice(0,2).join(".")} · eve ${fmt(s.end)}`;
+    if(s.late)msg+=` · ${limitWord()} ${limitTime()} sınırını aşıyor!`;
+    else if(!f.extra&&have<need)msg+=` · ${need-have} ziyaret daha planlanmalı`;
+    toast(msg);
+  }
+  return true;
+}
+function reorderStop(ds,fid,dir,beforeId){
+  const P=S.plans[S.month]; if(!P||!P.days[ds])return; const arr=P.days[ds].slice(); const i=arr.indexOf(fid); if(i<0)return;
+  const before=sched(arr,ds);
+  if(beforeId!==undefined){arr.splice(i,1);const j=beforeId===null?arr.length:arr.indexOf(beforeId);arr.splice(j<0?arr.length:j,0,fid)}
+  else{const j=i+dir;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]}
+  if(arr.join()===P.days[ds].join())return;
+  P.days[ds]=arr; P.lock=P.lock||{}; P.lock[ds]=1; save(); render();
+  const after=sched(arr,ds); const best=sched(bestOrder(arr,ds),ds); const diff=after.end-best.end;
+  toast(`Sıra değişti · eve ${fmt(after.end)}${after.late?" – sınır aşılıyor!":""}${diff>5?` · en kısa sıraya göre ${diff} dk fazla yol`:""}`);
+  setTimeout(()=>{const el=document.querySelector(`li.stop[data-stop="${ds}|${fid}"]`);if(el)el.classList.add("flashrow");},30);
+}
+function moveStop(from,fid,to){
+  const P=S.plans[S.month]; if(!P||!P.days[from])return;
+  if(to!=="__del"&&(P.days[to]||[]).includes(fid)){toast("Bu firma o günde zaten var");return}
+  P.days[from]=P.days[from].filter(x=>x!==fid); if(!P.days[from].length)delete P.days[from]; else P.days[from]=arrange(from,P.days[from]);
+  const k=from+"|"+fid, wasDone=!!P.done[k]; delete P.done[k];
+  if(to!=="__del")moveNote(P,k,to+"|"+fid); else if(P.notes)delete P.notes[k];
+  if(P.dur&&P.dur[k]){if(to!=="__del")P.dur[to+"|"+fid]=P.dur[k];delete P.dur[k]}
+  const f=S.firms.find(z=>z.id===fid);
+  if(S.extras&&S.extras[fid]){if(to==="__del")delete S.extras[fid];else S.extras[fid].date=to}
+  if(to!=="__del"){P.days[to]=arrange(to,(P.days[to]||[]).concat(fid),fid); if(wasDone){P.done[to+"|"+fid]=1;if(f&&f.history)f.history=[...new Set(f.history.map(h=>h===from?to:h))].sort()}}
+  else if(wasDone&&f&&f.history)f.history=f.history.filter(h=>h!==from);
+  save();render();
+  if(to!=="__del"){const s=sched(P.days[to],to);toast(`Taşındı · o gün eve ${fmt(s.end)}${s.late?" – "+limitWord()+" "+limitTime()+" sınırını aşıyor!":""}`)}
+  else toast("Plandan çıkarıldı");
+}
+function poolHtml(){
+  const c=planCounts(S.month); const fs=S.firms.filter(f=>hasLoc(f)&&!isExcluded(f)); const exc=S.firms.filter(f=>hasLoc(f)&&isExcluded(f));
+  const todo=fs.filter(f=>(c[f.id]||0)<needOf(f)), done=fs.filter(f=>(c[f.id]||0)>=needOf(f));
+  const chip=f=>{const h=c[f.id]||0,n=needOf(f);const cls=h>=n?"full":h>0?"part":"";const ds=planDatesOf(f.id).map(d=>d.slice(8)).join(", ");
+    return `<span role="button" tabindex="0" class="fchip ${cls} ${SEL===f.id?"sel":""}" draggable="true" data-drag-firm="${f.id}" data-act="pickFirm" data-f="${f.id}" data-name="${esc(f.name.toLocaleLowerCase("tr"))}" title="${ds?"Planda: "+ds:"Planda yok"} · sürükleyin ya da dokunup günü seçin">${esc(f.name)}<span class="cnt">${h}/${n}</span></span>`};
+  const wide=window.innerWidth>=1080;
+  return `<details class="card pool" id="pool" ${wide||S.poolOpen?"open":""}>
+    <summary>Firma havuzu <span class="chip ${todo.length?"amb":"ok"}" style="font-family:var(--body);font-size:12px">${todo.length?todo.length+" planlanacak":"hepsi planda"}</span></summary>
+    <p class="hint" style="margin:0">Firmayı takvimde ya da bir gün kartında istediğiniz güne <b>sürükleyin</b>. Telefonda firmaya dokunun, sonra güne dokunun. Planlanan ziyaretlerin yanında <b>planlı/gereken</b> sayısı görünür.</p>
+    <input type="text" id="poolq" placeholder="Firma ara…" aria-label="Firma ara">
+    ${todo.length?`<div class="hint" style="font-weight:600">Planlanacak</div><div class="chips">${todo.map(chip).join("")}</div>`:`<div class="hint">Tüm firmalar bu ay için planlandı.</div>`}
+    ${done.length?`<div class="hint" style="font-weight:600">Planlananlar</div><div class="chips">${done.map(chip).join("")}</div>`:""}
+    ${exc.length?`<div class="hint" style="font-weight:600">Bu ay hariç tutulanlar <button class="btn small ghost" data-act="pickExclude" style="padding:0 6px;font-size:12px">Düzenle</button></div><div class="chips excl">${exc.map(chip).join("")}</div>`:""}
+  </details>`;
+}
+function freqWarnings(){
+  const P=S.plans[S.month]; if(!P)return ""; const c=planCounts(S.month);
+  const fs=S.firms.filter(f=>hasLoc(f)&&!isExcluded(f));
+  const partial=fs.filter(f=>needOf(f)>1&&(c[f.id]||0)>0&&(c[f.id]||0)<needOf(f));
+  const none=fs.filter(f=>!c[f.id]);
+  const close=fs.filter(f=>needOf(f)>1&&(c[f.id]||0)>=2).map(f=>{const ds=planDatesOf(f.id);let mg=99,pair=null;for(let i=1;i<ds.length;i++){const g=daysBetween(ds[i-1],ds[i]);if(g<mg){mg=g;pair=[ds[i-1],ds[i]]}}return {f,mg,pair}}).filter(x=>x.mg<Math.floor(30/needOf(x.f)/2));
+  if(!partial.length&&!none.length&&!close.length)return "";
+  const dd=d=>d.split("-").reverse().slice(0,2).join(".");
+  return `<div class="fwarn" role="status">
+    ${partial.map(f=>{const h=c[f.id],n=needOf(f),sug=suggestDays(f.id,n-h);return `<div class="it"><span class="grow"><b>${esc(f.name)}</b> ayda ${n} ziyaret gerektiriyor, planda ${h}. ${sug.length?`Önerilen gün${sug.length>1?"ler":""}: ${sug.map(dd).join(", ")}`:"Uygun gün bulunamadı; bir yedek güne elle ekleyin."}</span>
+      ${sug.length?`<button class="btn small primary" data-act="autoFill" data-f="${f.id}">Önerilen günlere ekle</button>`:""}<button class="btn small" data-act="pickFirm" data-f="${f.id}">Elle yerleştir</button></div>`}).join("")}
+    ${partial.length>1?`<div class="it"><span class="grow"></span><button class="btn small amber" data-act="autoFillAll">Tüm eksikleri önerilen günlere ekle</button></div>`:""}
+    ${close.map(x=>`<div class="it"><span class="grow"><b>${esc(x.f.name)}</b> ziyaretleri birbirine çok yakın (${dd(x.pair[0])} ve ${dd(x.pair[1])}). Ayda ${needOf(x.f)} ziyaret için aralarında yaklaşık ${Math.round(30/needOf(x.f))} gün olmalı; birini “Taşı…” ile ileri alın.</span></div>`).join("")}
+    ${none.length?`<div class="it"><span class="grow"><b>${none.length} firma</b> bu ay planda yok: ${none.slice(0,6).map(f=>esc(f.name)).join(", ")}${none.length>6?"…":""}</span><button class="btn small" data-act="showPool">Havuzda göster</button></div>`:""}
+  </div>`;
+}
+function selbar(){
+  let el=document.getElementById("selbar");
+  document.body.classList.toggle("hassel",!!(SEL&&view==="plan"));
+  if(!SEL||view!=="plan"){if(el)el.remove();return}
+  const f=firmById(SEL); if(!f){SEL=null;if(el)el.remove();return}
+  if(!el){el=document.createElement("div");el.id="selbar";el.className="selbar";document.body.appendChild(el)}
+  const have=planDatesOf(SEL), need=needOf(f);
+  const sugO=nearDays(SEL,3); const sug=sugO.map(o=>o.d);
+  const lbl=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+TRM[x.getMonth()].slice(0,3)+" "+TRDS[x.getDay()]};
+  el.innerHTML=`<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+    <span><b>${esc(f.name)}</b> · planda ${have.length}/${need} ${have.length?"":"– henüz hiçbir günde yok"}</span>
+    <div class="sel-days">${have.map(d=>`<span class="dchip in">${lbl(d)}<button data-act="selRemove" data-d="${d}" title="Bu günden çıkar" aria-label="${lbl(d)} gününden çıkar">×</button></span>`).join("")}
+      ${sugO.length?`<span style="opacity:.8;font-size:12px">Önerilen:</span>`:""}${sugO.map(o=>`<span class="dchip sug" title="${o.empty?"Boş gün":"Bu günde yakın firma var"} · ek yol ~${o.add} dk">${lbl(o.d)} · ${esc(nearLabel(o))}<button data-act="selAdd" data-d="${o.d}" title="Bu güne ekle" aria-label="${lbl(o.d)} gününe ekle">+</button></span>`).join("")}
+      <span style="opacity:.8;font-size:12px">${sugO.length?"":"Sınıra sığan uygun gün yok · "}başka gün için takvime dokunun</span></div></div>
+    <button class="btn small" data-act="cancelSel">Bitti</button>`;
+}
+function markSuggestions(){
+  document.querySelectorAll(".cell.sug,.day.sug").forEach(x=>x.classList.remove("sug"));
+  document.querySelectorAll(".sugtag").forEach(x=>x.remove());
+  document.querySelectorAll(".selin").forEach(x=>x.classList.remove("selin"));document.querySelectorAll(".seltag").forEach(x=>x.remove());
+  if(!SEL||view!=="plan")return;
+  const f=firmById(SEL); if(!f)return;
+  for(const d of planDatesOf(SEL)){const c=document.querySelector(`.cell[data-drop="${d}"]`);if(c)c.classList.add("selin");const card=document.getElementById("d-"+d);if(card){card.classList.add("selin");const h=card.querySelector(".day-h .grow");if(h){const t=document.createElement("span");t.className="seltag";t.textContent="Seçili firma bu günde";h.before(t)}}}
+  for(const o of nearDays(SEL,3)){ const d=o.d;
+    const c=document.querySelector(`.cell[data-drop="${d}"]`); if(c){c.classList.add("sug");c.title="Önerilen · "+nearLabel(o)}
+    const card=document.getElementById("d-"+d); if(card){card.classList.add("sug");const h=card.querySelector(".day-h .grow");if(h){const t=document.createElement("span");t.className="sugtag";t.textContent="Önerilen · "+nearLabel(o);h.before(t)}}
+  }
+}
+function placeSel(d){ if(!SEL)return; const id=SEL; if(planDatesOf(id).includes(d)){moveStop(d,id,"__del");return} if(addFirmToDay(id,d)){S.demo=false;save();render()} }
+/* HTML5 drag & drop (desktop) */
+let DRAG=null;
+document.addEventListener("dragstart",e=>{
+  const fc=e.target.closest&&e.target.closest("[data-drag-firm]"), st=e.target.closest&&e.target.closest("[data-drag-stop]");
+  if(fc)DRAG={type:"firm",fid:fc.dataset.dragFirm}; else if(st){const [d,id]=st.dataset.dragStop.split("|");DRAG={type:"stop",from:d,fid:id}} else return;
+  try{e.dataTransfer.setData("text/plain",DRAG.fid);e.dataTransfer.effectAllowed="move"}catch(_){}
+  document.body.classList.add("dragging");
+});
+document.addEventListener("dragend",()=>{document.querySelectorAll(".dropbefore").forEach(x=>x.classList.remove("dropbefore"));DRAG=null;document.body.classList.remove("dragging");document.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))});
+document.addEventListener("dragover",e=>{ if(!DRAG)return;
+  const li=e.target.closest&&e.target.closest("li.stop[data-stop]"); document.querySelectorAll(".dropbefore").forEach(x=>{if(x!==li)x.classList.remove("dropbefore")});
+  if(li&&DRAG.type==="stop"&&li.dataset.stop.split("|")[0]===DRAG.from){e.preventDefault();e.dataTransfer.dropEffect="move";li.classList.add("dropbefore");return}
+  const t=e.target.closest&&e.target.closest("[data-drop]"); if(!t)return; e.preventDefault(); e.dataTransfer.dropEffect="move";
+  document.querySelectorAll(".over").forEach(x=>{if(x!==t)x.classList.remove("over")}); t.classList.add("over")});
+document.addEventListener("dragleave",e=>{const t=e.target.closest&&e.target.closest("[data-drop]");if(t&&!t.contains(e.relatedTarget))t.classList.remove("over")});
+document.addEventListener("drop",e=>{ if(!DRAG)return;
+  const li=e.target.closest&&e.target.closest("li.stop[data-stop]");
+  if(li&&DRAG.type==="stop"){const [ld,lid]=li.dataset.stop.split("|");if(ld===DRAG.from){e.preventDefault();const g=DRAG;DRAG=null;document.body.classList.remove("dragging");document.querySelectorAll(".dropbefore").forEach(x=>x.classList.remove("dropbefore"));if(lid!==g.fid)reorderStop(ld,g.fid,0,lid);return}}
+  const t=e.target.closest&&e.target.closest("[data-drop]"); if(!t)return; e.preventDefault();
+  const d=t.dataset.drop, g=DRAG; DRAG=null; document.body.classList.remove("dragging");
+  if(g.type==="firm"){ if(addFirmToDay(g.fid,d)){S.demo=false;save();render()} }
+  else if(g.from!==d)moveStop(g.from,g.fid,d);
+});
+document.addEventListener("input",e=>{ if(e.target.id==="poolq"){const q=e.target.value.toLocaleLowerCase("tr").trim();document.querySelectorAll("#pool .fchip").forEach(c=>{c.style.display=!q||c.dataset.name.includes(q)?"":"none"})} });
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&SEL){SEL=null;render()}});
+document.addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||e.key===" ")&&t.getAttribute&&t.getAttribute("role")==="button"&&t.dataset.act){e.preventDefault();t.click()}});
+
+/* ---------- events ---------- */
+document.addEventListener("input",e=>{
+  if(e.target.closest&&e.target.closest("#modal")&&$("#m-near"))setTimeout(nearRefresh,0);
+  if(e.target.matches("[data-loc]")){const p=parseLoc(e.target.value,hasLoc(S.settings.office)?S.settings.office:S.settings.home);const st=document.getElementById(e.target.id+"-st");if(st)st.innerHTML=!e.target.value.trim()?"":p.err?`<span class="loc-bad">${esc(p.err)}</span>`:`<span class="loc-ok">✓ ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</span>`}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.closest&&t.closest("#modal")&&$("#m-near")){nearRefresh();return}
+  if(t.id==="restoreFile"&&t.files&&t.files[0]){restore(t.files[0]);t.value="";return}
+  if(t.id==="pstart"&&t.value){S.planStart=S.planStart||{};if(t.value<=S.month+"-01")delete S.planStart[S.month];else S.planStart[S.month]=t.value;save();render();toast("Başlangıç günü ayarlandı – planı yeniden oluşturun");return}
+  if(t.dataset.act==="moveDay"&&t.value){moveDay(t.dataset.d,t.value);return}
+  if(t.id==="month"&&t.value){S.month=t.value;save();render()}
+  if(t.id==="monSel"||t.id==="yearSel"){const m=+$("#monSel").value,y=+$("#yearSel").value;SEL=null;S.month=y+"-"+String(m).padStart(2,"0");save();render();return}
+  if(t.dataset.act==="done"){const P=S.plans[S.month];const k=t.dataset.d+"|"+t.dataset.f;if(t.checked)P.done[k]=1;else delete P.done[k];
+    const f=S.firms.find(x=>x.id===t.dataset.f); if(f){f.history=f.history||[]; if(t.checked){if(!f.history.includes(t.dataset.d))f.history.push(t.dataset.d);f.history.sort()} else f.history=f.history.filter(d=>d!==t.dataset.d)}
+    save();render()}
+  if(t.dataset.act==="vnote"){saveNote(t);return}
+  if(t.dataset.act==="dset"){const nv=normTime(t.value);if(!nv){toast("Saati 08:30 biçiminde yazın");render();return}t.value=nv}
+  if(t.dataset.act==="dset"&&t.value){
+    const P=S.plans[S.month];if(!P)return;P.dayset=P.dayset||{};const ds=t.dataset.d;const o=P.dayset[ds]=P.dayset[ds]||{};const st=S.settings;let k=t.dataset.k,v=t.value;
+    if(k==="homeLeave"){k="officeArrive";v=fmt(toMin(v)+tt(st.home,st.office))}
+    const glob={officeArrive:st.officeArrive,officeLeave:st.officeLeave,limitTime:limitTime(),directLeave:st.directLeave||(st.viaOffice?"08:30":st.officeLeave)}[k];
+    if(v===glob)delete o[k];else o[k]=v;
+    const c=dayCfg(ds); if(st.viaOffice&&toMin(c.officeLeave)<toMin(c.officeArrive)){o.officeLeave=c.officeArrive;toast("Ofisten çıkış, ofise varıştan önce olamaz – düzeltildi")}
+    if(!Object.keys(o).length)delete P.dayset[ds];
+    save();render();const sc=sched(P.days[ds],ds);toast(`${ds.split("-").reverse().slice(0,2).join(".")} saatleri güncellendi · son çıkış ${fmt(sc.lastDep)} · eve ${fmt(sc.end)}`);return}
+  if(t.id==="ob-via"){const b=$("#ob-officebox");if(b)b.hidden=!t.checked;return}
+  if(t.dataset.act==="direct"){const P=S.plans[S.month];if(!P)return;P.dayset=P.dayset||{};const ds=t.dataset.d;const o=P.dayset[ds]=P.dayset[ds]||{};
+    if(t.checked===!S.settings.viaOffice)delete o.direct;else o.direct=t.checked; if(!Object.keys(o).length)delete P.dayset[ds];
+    P.days[ds]=arrange(ds,P.days[ds]);save();render();const sc=sched(P.days[ds],ds);
+    toast(t.checked?`Bu gün evden doğrudan çıkılıyor (${dayCfg(ds).directLeave}) · son çıkış ${fmt(sc.lastDep)}`:`Bu gün ofisten çıkılıyor · son çıkış ${fmt(sc.lastDep)}`);return}
+  if(t.dataset.act==="daydur"&&t.value){const P=S.plans[S.month];const ds=t.dataset.d;P.dur=P.dur||{};
+    for(const id of P.days[ds]){const f=firmById(id);const k=ds+"|"+id;if(t.value==="reset"||+t.value===visitLen(f))delete P.dur[k];else P.dur[k]=+t.value}
+    P.days[ds]=arrange(ds,P.days[ds]);save();render();const sc=sched(P.days[ds],ds);toast(`Gündeki ziyaret süreleri güncellendi · son çıkış ${fmt(sc.lastDep)}${sc.late?" – sınır aşılıyor!":""}`);return}
+  if(t.dataset.gh){applyGlobalHour(t);return}
+  if(t.dataset.act==="vdur"){const P=S.plans[S.month];if(!P)return;P.dur=P.dur||{};const k=t.dataset.d+"|"+t.dataset.f;const f=firmById(t.dataset.f);const v=+t.value;if(v===visitLen(f))delete P.dur[k];else P.dur[k]=v;P.days[t.dataset.d]=arrange(t.dataset.d,P.days[t.dataset.d]);save();render();const sc=sched(P.days[t.dataset.d],t.dataset.d);toast(`Süre ${v} dk · son çıkış ${fmt(sc.lastDep)}${sc.late?" – sınır aşılıyor!":""}`);return}
+  if(t.dataset.act==="move"&&t.value){moveStop(t.dataset.d,t.dataset.f,t.value);return}
+
+});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]"); if(!b||b.tagName==="SELECT"||b.type==="checkbox")return;
+  const a=b.dataset.act;
+  if(SEL&&b.dataset.drop&&["goto","toggleOff","wkcell"].includes(a)){placeSel(b.dataset.d);return}
+  if(a==="pickFirm"){SEL=SEL===b.dataset.f?null:b.dataset.f;if(SEL)ensurePlan();render();if(SEL&&window.innerWidth<1080){const c=document.querySelector(".cal");if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}return}
+  if(a==="cancelSel"){SEL=null;render();return}
+  if(a==="selRemove"&&SEL){moveStop(b.dataset.d,SEL,"__del");return}
+  if(a==="selAdd"&&SEL){placeSel(b.dataset.d);return}
+  if(a==="placeHere"){placeSel(b.dataset.d);return}
+  if(a==="manualPlan"){ensurePlan();S.demo=false;S.poolOpen=true;save();render();toast(matchMedia("(hover:hover)").matches?"Firmaları havuzdan günlere sürükleyin":"Havuzdan bir firmaya, sonra bir güne dokunun");return}
+  if(a==="showPool"){const p=document.getElementById("pool");if(p){p.open=true;p.scrollIntoView({behavior:"smooth",block:"start"})}return}
+  if(a==="autoFill"||a==="autoFillAll"){
+    const c=planCounts(S.month); const ids=a==="autoFill"?[b.dataset.f]:S.firms.filter(f=>hasLoc(f)&&!isExcluded(f)&&needOf(f)>1&&(c[f.id]||0)>0&&(c[f.id]||0)<needOf(f)).map(f=>f.id);
+    let added=0,short=0; for(const id of ids){const f=firmById(id);const miss=needOf(f)-planDatesOf(id).length;const sug=suggestDays(id,miss);sug.forEach(d=>{if(addFirmToDay(id,d,true))added++});short+=Math.max(0,miss-sug.length)}
+    save();render();toast(`${added} ziyaret eklendi${short?` · ${short} ziyaret için uygun gün yok`:""}`);return}
+  if(a==="wkcell")return;
+  if(a==="ordUp"||a==="ordDown"){reorderStop(b.dataset.d,b.dataset.f,a==="ordUp"?-1:1);return}
+  if(a==="autoOrder"){const P=S.plans[S.month];if(P.lock)delete P.lock[b.dataset.d];const before=sched(P.days[b.dataset.d],b.dataset.d);P.days[b.dataset.d]=bestOrder(P.days[b.dataset.d],b.dataset.d);save();render();const after=sched(P.days[b.dataset.d],b.dataset.d);toast(`Sıra yeniden düzenlendi · eve ${fmt(after.end)}${after.end<before.end?` (${before.end-after.end} dk erken)`:""}`);return}
+  if(a==="shareOpen"){shareModal();return}
+  if(a==="shareMake"){shareMake();return}
+  if(a==="shareCopy"){navigator.clipboard.writeText(window._shareUrl).then(()=>toast("Link kopyalandı")).catch(()=>{const i=$("#sh-url");i.select();toast("Linki seçip kopyalayın")});return}
+  if(a==="shareSend"){if(navigator.share){navigator.share({title:window._shareTitle,text:window._shareTitle,url:window._shareUrl}).catch(()=>{})}else{navigator.clipboard.writeText(window._shareUrl).then(()=>toast("Link kopyalandı – e-posta ya da mesajla gönderin"))}return}
+  if(a==="print"){window.print();return}
+  if(a==="sugAdd"){if(addFirmToDay(b.dataset.f,b.dataset.d)){S.demo=false;save();render()}return}
+  if(a==="sugMove"){moveStop(b.dataset.from,b.dataset.f,b.dataset.d);return}
+  if(a==="feedback"){feedbackModal();return}
+  if(a==="help"){helpModal();return}
+  if(a==="monPrev"||a==="monNext"){const [y,m]=S.month.split("-").map(Number);const d=new Date(y,m-1+(a==="monNext"?1:-1),1);SEL=null;S.month=ymd(d).slice(0,7);save();render();return}
+  if(a==="formView"){formView(b.dataset.id);return}
+  if(a==="formShare"){formShare(b.dataset.id);return}
+  if(a==="formDel"){if(b.dataset.confirm!=="1"){b.dataset.confirm="1";b.textContent="Emin misiniz?";return}await formsDel(b.dataset.id);const box=document.getElementById("m-forms");if(box)renderFormList(box,b.dataset.firm);if(view==="rehber")fillDirectoryForms();toast("Servis formu silindi");return}
+  if(a==="fbSend"){fbSend();return}
+  if(a==="obNext"){onboard(OB+1);return}
+  if(a==="obGo"){const t=+b.dataset.s;if(t<=OB_MAX)onboard(t);return}
+  if(a==="obBack"){onboard(OB-1);return}
+  if(a==="obSkip"||a==="obDemo"){OB_MAX=0;obDone();closeModal();location.hash="#plan";render();toast("Örneklerle açıldı – kendi listenize geçmek için üstteki “Örnekleri temizle”");return}
+  if(a==="obSaveLoc"){const st=S.settings;const ref={lat:38.42,lng:27.14};
+    const ph=parseLoc($("#ob-home").value,ref); if(ph.err){toast("Ev konumu: "+ph.err);return}
+    const via=$("#ob-via").checked; let po=null; if(via){po=parseLoc($("#ob-office").value,ph); if(po.err){toast("Ofis konumu: "+po.err);return}}
+    st.home={raw:$("#ob-home").value.trim(),lat:ph.lat,lng:ph.lng}; st.viaOffice=via; if(via)st.office={raw:$("#ob-office").value.trim(),lat:po.lat,lng:po.lng};
+    st.locSet=true; save(); onboard(2); return}
+  if(a==="obSaveHours"){const st=S.settings; if($("#ob-oa"))st.officeArrive=$("#ob-oa").value||st.officeArrive; st.officeLeave=$("#ob-ol").value||st.officeLeave; st.lastLeave=$("#ob-ll").value||"17:00"; st.limitMode="leave"; st.visitMin=+$("#ob-vm").value||120; save(); onboard(3); return}
+  if(a==="obImport"){if(S.demo){S.plans={}}obDone();closeModal();location.hash="#firmalar";render();importModal();return}
+  if(a==="obAdd"){if(S.demo){S.firms=[];S.plans={};S.demo=false}obDone();closeModal();location.hash="#firmalar";render();firmModal(null);return}
+  if(a==="showGuide"){S.onboarded=false;OB_MAX=0;onboard(0);return}
+  if(a==="dreset"){const P=S.plans[S.month];if(P&&P.dayset)delete P.dayset[b.dataset.d];save();render();toast("Bu gün genel saatlere döndü");return}
+  if(a==="bulkDur"){durModal();return}
+  if(a==="saveDur"){saveDurModal();return}
+  if(a==="durApply"){const v=+$("#bd-val").value;document.querySelectorAll("[data-bd]").forEach(r=>{const c=r.querySelector("input[type=checkbox]");if(c&&c.checked&&r.style.display!=="none"){r.querySelector("input[type=number]").value=v||""}});return}
+  if(a==="durAll"||a==="durNone"){document.querySelectorAll("[data-bd] input[type=checkbox]").forEach(c=>{if(c.closest("tr").style.display!=="none")c.checked=a==="durAll"});return}
+  if(a==="pickExclude"){excludeModal();return}
+  if(a==="saveExclude"){saveExclude();return}
+  if(a==="incAll"||a==="incNone"){document.querySelectorAll(".inc-list li").forEach(li=>{if(li.style.display==="none")return;const c=li.querySelector("[data-inc]:not([disabled])");if(c)c.checked=a==="incAll"});incCount();return}
+  if(a==="gen"){b.disabled=true;b.textContent="Plan hazırlanıyor…";toast("Firmalar bölgelere göre gruplanıyor…");setTimeout(generate,40)}
+  else if(a==="clearDemo"){S={...fresh(),demo:false,firms:[],settings:{...fresh().settings,home:{raw:""},office:{raw:""}}};save();location.hash="#ayarlar";render();toast("Örnekler silindi. Önce ev ve ofis konumunu girin.")}
+  else if(a==="import")importModal();
+  else if(a==="doImport")doImport();
+  else if(a==="close")closeModal();
+  else if(a==="add")firmModal(null);
+  else if(a==="rmHist"){b.remove()}
+  else if(a==="addExtra")extraModal(null,b.dataset.d);
+  else if(a==="near")extraModal(b.dataset.x);
+  else if(a==="saveExtra")saveExtra(b.dataset.x);
+  else if(a==="edit")firmModal(firmById(b.dataset.f));
+  else if(a==="saveFirm"){
+    const name=$("#m-name").value.trim(); if(!name){toast("Firma adı gerekli");return}
+    const raw=$("#m-loc").value.trim(); const p=parseLoc(raw,hasLoc(S.settings.office)?S.settings.office:S.settings.home);
+    const data={name,raw,lat:p.err?null:p.lat,lng:p.err?null:p.lng,freq:+$("#m-freq").value,visitMin:+$("#m-vm").value||null,note:$("#m-note").value.trim(),paused:$("#m-paused").checked,
+      contact:$("#m-contact").value.trim(),phone:$("#m-phone").value.trim(),phone2:$("#m-phone2").value.trim(),email:$("#m-email").value.trim(),address:$("#m-address").value.trim()};
+    const hist=[...document.querySelectorAll("#m-hist [data-h]")].map(x=>x.dataset.h); const nl=$("#m-last").value; if(nl&&!hist.includes(nl))hist.push(nl); data.history=hist.sort();
+    if(b.dataset.f){Object.assign(firmById(b.dataset.f),data)}else S.firms.push({id:uid(),...data});
+    S.demo=false; save(); closeModal(); render(); toast(p.err?"Kaydedildi – konum eksik":"Kaydedildi");
+  }
+  else if(a==="delFirm"){
+    if(b.dataset.confirm!=="1"){b.dataset.confirm="1";b.textContent="Silmek için tekrar basın";return}
+    const id=b.dataset.f; S.firms=S.firms.filter(f=>f.id!==id); formsDeleteFirm(id);
+    Object.values(S.plans).forEach(P=>{for(const d in P.days){P.days[d]=P.days[d].filter(x=>x!==id);if(!P.days[d].length)delete P.days[d]}});
+    save();closeModal();render();toast("Firma silindi");
+  }
+  else if(a==="saveSettings"){
+    const st=S.settings, ref=hasLoc(st.office)?st.office:{lat:38.42,lng:27.14};
+    for(const [id,key] of [["s-office","office"],["s-home","home"]]){const raw=$("#"+id).value.trim();const p=parseLoc(raw,key==="home"&&hasLoc(st.office)?st.office:ref);st[key]=p.err?{raw}:{raw,lat:p.lat,lng:p.lng}}
+    st.viaOffice=$("#s-via").checked; st.officeArrive=$("#s-oa").value||"09:00"; st.officeLeave=$("#s-ol").value||"10:00"; st.homeBy=$("#s-hb").value||"18:00"; st.lastLeave=$("#s-ll").value||"17:00"; st.limitMode=(document.querySelector('input[name="s-lm"]:checked')||{}).value||"leave"; if($("#s-maps"))st.mapsApp=$("#s-maps").value;
+    st.visitMin=Math.max(15,+$("#s-vm").value||120); st.roadFactor=Math.min(2,Math.max(1,+$("#s-rf").value||1.3));
+    st.weekdays=[...document.querySelectorAll("[data-wd]")].filter(x=>x.checked).map(x=>+x.dataset.wd);
+    S.demo=false; save(); render();
+    toast(!hasLoc(st.home)||(st.viaOffice&&!hasLoc(st.office))?"Kaydedildi – ev/ofis konumu eksik":(S.plans[S.month]?"Kaydedildi · mevcut planı yeni kurala göre yeniden oluşturabilirsiniz":"Ayarlar kaydedildi"));
+  }
+  else if(a==="reset"){
+    if(b.dataset.confirm!=="1"){b.dataset.confirm="1";b.textContent="Emin misiniz? Tekrar basın";return}
+    S={...fresh(),demo:false,firms:[],settings:{...fresh().settings,home:{raw:""},office:{raw:""}}};save();render();toast("Tüm veriler silindi");
+  }
+  else if(a==="clearPlan"){
+    if(b.dataset.confirm!=="1"){b.dataset.confirm="1";b.textContent="Emin misiniz? Tekrar basın";setTimeout(()=>{if(b.isConnected){b.dataset.confirm="";b.textContent="Planı temizle"}},4000);return}
+    delete S.plans[S.month]; for(const id in (S.extras||{}))if((S.extras[id].date||"").slice(0,7)===S.month)delete S.extras[id];
+    if(S.planStart)delete S.planStart[S.month];
+    save();render();toast("Bu ayın planı temizlendi (servis geçmişi korunur)");
+  }
+  else if(a==="toggleOff"){const d=b.dataset.d;if(S.offDays[d])delete S.offDays[d];else S.offDays[d]=1;save();render()}
+  else if(a==="goto"){const el=document.getElementById("d-"+b.dataset.d);if(el){el.scrollIntoView({behavior:"smooth",block:window.innerWidth>=1080?"center":"start"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}}
+  else if(a==="xlsx")exportXlsx();
+  else if(a==="geo")useMyLocation(b.dataset.t);
+  else if(a==="backup")backup();
+  else if(a==="install"&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})}
+  else if(a==="hideInstall"){S.hideInstall=true;save();render()}
+  else if(a==="applyUpdate"&&waitingSW){waitingSW.postMessage("skipWaiting")}
+  else if(a==="copy")copyTable();
+});
+
+/* ---------- export ---------- */
+function tableRows(){
+  const P=S.plans[S.month]; const st=S.settings; const rows=[["Tarih","Gün","Sıra","Firma","Çıkış","Yol (dk)","Varış","Ayrılış","Durum","Not","Konum"]];
+  Object.keys(P.days).sort().forEach(ds=>{const s=sched(P.days[ds],ds);const d=new Date(ds+"T12:00");const dd=ds.split("-").reverse().join(".");
+    if(!dayCfg(ds).direct){const h=tt(st.home,st.office),c=dayCfg(ds);rows.push([dd,TRD[d.getDay()],"","EV → OFİS",fmt(toMin(c.officeArrive)-h),h,c.officeArrive,c.officeLeave,"","",""])}
+    s.stops.forEach((x,i)=>rows.push([dd,TRD[d.getDay()],i+1,x.f.name,fmt(x.depPrev),x.leg,fmt(x.arr),fmt(x.dep),P.done[ds+"|"+x.id]?"Tamamlandı":"",((P.notes||{})[ds+"|"+x.id]||""),`https://www.google.com/maps/search/?api=1&query=${x.f.lat},${x.f.lng}`]));
+    rows.push([dd,TRD[d.getDay()],"","→ EV",fmt(s.end-s.back),s.back,fmt(s.end),"",s.late?"Geç dönüş":"","",""]);
+  });
+  return rows;
+}
+function loadXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="vendor/xlsx.full.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function exportXlsx(){
+  try{await loadXlsx()}catch(e){toast("Excel modülü yüklenemedi; “Tabloyu kopyala”yı kullanın");return}
+  const wb=XLSX.utils.book_new(); const ws=XLSX.utils.aoa_to_sheet(tableRows());
+  ws["!cols"]=[{wch:11},{wch:10},{wch:5},{wch:34},{wch:7},{wch:8},{wch:7},{wch:8},{wch:12},{wch:40},{wch:50}];
+  XLSX.utils.book_append_sheet(wb,ws,"Plan");
+  const fr=[["Firma","Yetkili","Telefon","2. Telefon","E-posta","Adres","Enlem","Boylam","Ayda ziyaret","Süre (dk)","Son servis","Not"],...S.firms.map(f=>[f.name,f.contact||"",f.phone||"",f.phone2||"",f.email||"",f.address||"",f.lat,f.lng,f.freq||1,f.visitMin||S.settings.visitMin,(lastInfo(f).last||"").split("-").reverse().join("."),f.note||""])];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(fr),"Firmalar");
+  const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});
+  await shareOrDownload(`Servis_Plani_${S.month}.xlsx`,new Uint8Array(buf),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+}
+async function copyTable(){
+  const tsv=tableRows().map(r=>r.join("\t")).join("\n");
+  try{await navigator.clipboard.writeText(tsv);toast("Kopyalandı – Excel'e yapıştırabilirsiniz")}
+  catch(e){openModal(`<h2 style="font-size:22px">Tabloyu kopyalayın</h2><textarea readonly>${esc(tsv)}</textarea><div class="row"><span class="grow"></span><button class="btn" data-act="close">Kapat</button></div>`)}
+}
+
+setView();
+if(!SHARED&&!S.onboarded&&(S.demo||!S.firms.length))setTimeout(()=>onboard(0),400);
+</script>
+</body>
+</html>
