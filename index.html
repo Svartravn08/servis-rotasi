@@ -102,6 +102,10 @@ textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,Consolas,mon
 .cell .sp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .cal .h{font-size:11px;text-transform:uppercase;color:var(--muted);text-align:center;letter-spacing:.06em;padding-bottom:2px}
 .cell{min-height:58px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--surface);font-size:12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left}
+.cal.big{gap:6px}.cal.big .cell{min-height:112px;padding:6px 8px;gap:4px}.cal.big .cf{font-size:12.5px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-left:6px;border-left:2px solid var(--primary)}.cal.big .cell.late .cf{border-left-color:var(--danger)}.cal.big .cf.dn{border-left-color:var(--line)}
+@media (max-width:640px){.cal.big.nowk{grid-template-columns:repeat(5,minmax(0,1fr))}.cal.big.nowk .wkx{display:none}.cal.big{gap:3px}.cal.big .cell{min-height:86px;padding:3px 4px}.cal.big .cf{font-size:10.5px;padding-left:4px;-webkit-line-clamp:2;line-height:1.2}.cal.big .pill{display:none}}
+@media (max-width:420px){nav.tabs a{padding:6px 9px}}
+.cfs{display:flex;flex-direction:column;gap:1px;min-width:0}.cf{font-size:10.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.cf.dn{text-decoration:line-through;color:var(--muted)}@media (max-width:560px){.cf{font-size:9px}}
 .cell .d{font-weight:600;font-variant-numeric:tabular-nums}
 .cell.out{visibility:hidden}
 .cell.weekend{background:var(--soft);color:var(--muted);cursor:default}
@@ -178,6 +182,7 @@ body.shared #fbBtn{display:none}
 @media (max-width:640px){.beta{display:none}#fbBtn{padding:4px 8px}#sync span:not(.dot){display:none}}
 .dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.person{border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px;margin:0 0 8px;position:relative}.person legend{font-size:12px;color:var(--muted);padding:0 4px}.pdel{position:absolute;top:-2px;right:6px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:4px}.pdel:hover{color:var(--bad,#b3261e)}.pcard{line-height:1.45}
 .dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:10px 0 0;font-size:14px}.dl dt{color:var(--muted);font-size:13px}.dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .sect{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:10px}.sect summary{cursor:pointer;font-weight:600}
 .flist{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}.flist li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--soft)}
@@ -307,6 +312,7 @@ body.shared nav.tabs,body.shared #sync{display:none}
   <div class="sync" id="sync"><span class="dot"></span><span>Bu cihazda</span></div>
   <nav class="tabs" aria-label="Bölümler">
     <a href="#plan" data-v="plan">Plan</a>
+    <a href="#takvim" data-v="takvim">Takvim</a>
     <a href="#firmalar" data-v="firmalar">Firmalar</a>
     <a href="#rehber" data-v="rehber">Rehber</a>
     <a href="#ayarlar" data-v="ayarlar">Ayarlar</a>
@@ -389,7 +395,7 @@ function parseLoc(raw,ref){
 /* ---------- state ---------- */
 const DEMO={demo:true,v:1,
   settings:{home:{raw:"38.4650, 27.1209",lat:38.465,lng:27.1209},office:{raw:"38.4327, 27.2231",lat:38.4327,lng:27.2231},
-    viaOffice:true,officeArrive:"09:00",officeLeave:"10:00",homeBy:"18:00",visitMin:120,roadFactor:1.3,weekdays:[1,2,3,4,5]},
+    viaOffice:true,officeArrive:"09:00",officeLeave:"10:00",homeBy:"18:00",visitMin:120,roadFactor:1.3,gapMin:15,gapMax:30,weekdays:[1,2,3,4,5]},
   firms:[
     ["Örnek · Çiğli Ambalaj","38.4861, 27.0320",1],["Örnek · Çiğli Gıda","38.4971, 27.0440",1],["Örnek · Gaziemir Tekstil","38.3356, 27.1194",2],
     ["Örnek · Havalimanı","38.2943, 27.1559",1],["Örnek · Kemalpaşa Prefabrik","38.4606, 27.3314",1],["Örnek · Turgutlu Gıda","38.4210, 27.5390",1],
@@ -403,7 +409,7 @@ try{const l=localStorage.getItem("servisRotasi.v1");if(l)S=JSON.parse(l)}catch(e
 if(!S||!S.settings)S=fresh();
 norm();
 
-function norm(){if(S.settings){if(!S.settings.lastLeave)S.settings.lastLeave="17:00";if(!S.settings.limitMode)S.settings.limitMode="leave"}if(!S.month)S.month=fresh().month;if(!S.extras)S.extras={};if(!S.offDays)S.offDays={};if(!S.plans)S.plans={};S.firms.forEach(f=>{if(!Array.isArray(f.history))f.history=[]})}
+function norm(){if(S.settings){if(!S.settings.lastLeave)S.settings.lastLeave="17:00";if(!S.settings.limitMode)S.settings.limitMode="leave"}if(!S.month)S.month=fresh().month;if(!S.extras)S.extras={};if(!S.offDays)S.offDays={};if(!S.plans)S.plans={};S.firms.forEach(f=>{if(!Array.isArray(f.history))f.history=[];if(!Array.isArray(f.people))f.people=peopleOf(f)})}
 /* ---------- persistence: this device (localStorage) + manual backup ---------- */
 let storageOk=true;
 function setSync(mode,txt){const el=$("#sync");if(el)el.innerHTML=`<span class="dot ${mode==="ok"?"on":mode==="warn"?"warn":""}"></span><span>${esc(txt)}</span>`}
@@ -488,6 +494,20 @@ function tt(a,b){const d=km(a,b)*(S.settings.roadFactor||1.3);if(d<.3)return 5;c
 const firmById=id=>S.firms.find(f=>f.id===id)||(S.extras||{})[id];
 const todayStr=()=>ymd(new Date());
 const daysBetween=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+const addDays=(d,n)=>{const t=new Date(d+"T12:00");t.setDate(t.getDate()+n);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
+/* contacts: a firm can have any number of people (name/role, phone, e-mail) */
+function peopleOf(f){ if(Array.isArray(f.people))return f.people;
+  const L=[]; if(f.contact||f.phone||f.email)L.push({name:f.contact||"",role:"",phone:f.phone||"",email:f.email||""});
+  if(f.phone2)L.push({name:"",role:"",phone:f.phone2,email:""}); return L }
+function setPeople(f,L){ f.people=L.filter(x=>x.name||x.role||x.phone||x.email); const a=f.people[0]||{};
+  f.contact=a.name||""; f.phone=a.phone||""; f.email=a.email||""; f.phone2=(f.people[1]||{}).phone||"" }
+/* monthly firms: next visit 15–30 days after the previous one */
+function gapRange(){const st=S.settings||{};const lo=Math.max(1,+st.gapMin||15),hi=Math.max(lo,+st.gapMax||30);return {lo,hi}}
+function prevVisitBefore(fid,ds){ const f=firmById(fid); if(!f)return null; let best=null; const up=x=>{if(x&&x<ds&&(!best||x>best))best=x};
+  (f.history||[]).forEach(up); const m0=ds.slice(0,7);
+  for(const m in S.plans){ if(m>=m0)continue; const D=S.plans[m].days||{}; for(const d in D)if(D[d].includes(fid))up(d) }
+  return best }
+function gapWindow(fid,ds){ const f=firmById(fid); if(!f||needOf(f)!==1)return null; const p=prevVisitBefore(fid,ds); if(!p)return null; const g=gapRange(); return {prev:p,lo:addDays(p,g.lo),hi:addDays(p,g.hi)} }
 function lastInfo(f){const h=(f.history||[]).filter(d=>d<=todayStr()).sort();const last=h[h.length-1];if(!last)return {txt:"Kayıt yok",cls:"",last:null};const ago=daysBetween(last,todayStr());const lim=Math.round(31/(f.freq||1));return {last,ago,txt:last.split("-").reverse().join(".")+" · "+(ago===0?"bugün":ago+" gün önce"),cls:ago>lim+7?"late":ago>lim?"warn":"ok"}}
 function plannedDay(fid){const P=S.plans[S.month];if(!P)return null;return Object.keys(P.days).sort().find(d=>P.days[d].includes(fid))||null}
 const hasLoc=p=>p&&typeof p.lat==="number"&&typeof p.lng==="number";
@@ -536,6 +556,16 @@ function workDays(month){
   }
   return out;
 }
+// min-cost assignment (rows ≤ columns); returns column index per row
+function hungarian(C){ const n=C.length; if(!n)return []; const m=C[0].length, INF=1e18;
+  const u=Array(n+1).fill(0),v=Array(m+1).fill(0),p=Array(m+1).fill(0),way=Array(m+1).fill(0);
+  for(let i=1;i<=n;i++){ p[0]=i; let j0=0; const minv=Array(m+1).fill(INF), used=Array(m+1).fill(false);
+    do{ used[j0]=true; const i0=p[j0]; let delta=INF,j1=0;
+      for(let j=1;j<=m;j++)if(!used[j]){const cur=C[i0-1][j-1]-u[i0]-v[j]; if(cur<minv[j]){minv[j]=cur;way[j]=j0} if(minv[j]<delta){delta=minv[j];j1=j}}
+      for(let j=0;j<=m;j++){if(used[j]){u[p[j]]+=delta;v[j]-=delta}else minv[j]-=delta}
+      j0=j1 }while(p[j0]!==0);
+    do{const j1=way[j0];p[j0]=p[j1];j0=j1}while(j0) }
+  const r=Array(n); for(let j=1;j<=m;j++)if(p[j])r[p[j]-1]=j-1; return r }
 function generate(){
   const st=S.settings;
   if(!hasLoc(st.home)||(st.viaOffice&&!hasLoc(st.office))){toast("Önce Ayarlar'dan ev ve ofis konumunu girin");location.hash="#ayarlar";return}
@@ -546,13 +576,21 @@ function generate(){
   if(!W.length&&!Object.keys(fixed).length){toast(st0>S.month+"-01"?"Başlangıç tarihinden sonra çalışma günü yok":"Bu ayda çalışma günü yok");return}
   const nb=Math.max(1,Math.min(4,W.length));
   const buckets=[];for(let i=0;i<nb;i++)buckets.push(W.slice(Math.round(i*W.length/nb),Math.round((i+1)*W.length/nb)));
+  const bit=i=>2**i, band=(a,b)=>{let r=0;for(let i=0;i<W.length;i++)if(Math.floor(a/bit(i))%2&&Math.floor(b/bit(i))%2)r+=bit(i);return r};
+  const ALL=2**W.length-1, bm=buckets.map(B=>B.reduce((m,d)=>m+bit(W.indexOf(d)),0));
+  // monthly firms: allowed days = 15–30 days after the previous visit (if known)
+  const winMask=f=>{ if(needOf(f)!==1||!W.length)return ALL; const w=gapWindow(f.id,st0); if(!w)return ALL;
+    let m=0; W.forEach((d,i)=>{if(d>=w.lo&&d<=w.hi)m+=bit(i)}); if(m)return m;
+    if(w.hi<W[0]){W.forEach((d,i)=>{if(daysBetween(W[0],d)<=6)m+=bit(i)});return m}   // overdue → first week
+    W.forEach((d,i)=>{if(daysBetween(d,W[W.length-1])<=6)m+=bit(i)}); return m };           // too early → last week
   // visits with allowed buckets
   const visits=[];
   for(const f of S.firms){ if(!hasLoc(f)||isExcluded(f))continue; const fq=Math.max(1,Math.min(4,f.freq||1));
     for(let k=0;k<fq;k++){if(k<(taken[f.id]||0))continue;let set;
       if(fq===1)set=[...Array(nb).keys()];
       else{const per=nb/fq;set=[];for(let b=Math.floor(k*per);b<Math.max(Math.floor(k*per)+1,Math.floor((k+1)*per));b++)set.push(Math.min(nb-1,b))}
-      visits.push({key:f.id+"#"+k,fid:f.id,set});
+      const mask=fq===1?winMask(f):ALL; set=set.filter(b=>band(bm[b],mask));
+      visits.push({key:f.id+"#"+k,fid:f.id,set,mask});
     }}
   const limit=limitMin();
   const inter=(a,b)=>a.filter(x=>b.includes(x));
@@ -563,7 +601,8 @@ function generate(){
   const kmC={}; const dist=(x,y)=>{const k=x<y?x+"|"+y:y+"|"+x; return kmC[k]??(kmC[k]=km(firmById(x),firmById(y)))};
   const rc={};
   const tryRoute=vs=>{ const fids=vs.map(x=>x.fid); if(new Set(fids).size!==fids.length)return null;
-    const set=vs.reduce((a,x)=>inter(a,x.set),[...Array(nb).keys()]); if(!set.length)return null;
+    const mask=vs.reduce((a,x)=>band(a,x.mask),ALL); if(!mask)return null;
+    const set=vs.reduce((a,x)=>inter(a,x.set),[...Array(nb).keys()]).filter(b=>band(bm[b],mask)); if(!set.length)return null;
     const key=fids.slice().sort().join(",");
     let base=rc[key]; if(base===undefined){ const ids=bestOrder(fids); const s=sched(ids);
       const drive=s.stops.reduce((a,x)=>a+x.leg,0)+s.back;
@@ -572,12 +611,12 @@ function generate(){
       let kmspan=0; for(let i=0;i<fids.length;i++)for(let j=i+1;j<fids.length;j++)kmspan=Math.max(kmspan,dist(fids[i],fids[j]));
       base=rc[key]=(s.late&&fids.length>1)?null:{ids,drive,spread:Math.max(0,drive-solo),kmspan}; }
     if(!base)return null;
-    return {v:vs,set,ids:base.ids,drive:base.drive,spread:base.spread,kmspan:base.kmspan}; };
+    return {v:vs,set,mask,ids:base.ids,drive:base.drive,spread:base.spread,kmspan:base.kmspan}; };
   const DAY=90, SPREAD=2.5; // a field day "costs" 90 min; every minute of detour off the main route counts 1.5 extra
   const rcost=r=>r?r.drive+DAY+SPREAD*r.spread+0.8*r.kmspan:0;
   const pairs0=[];
   for(let i=0;i<visits.length;i++)for(let j=i+1;j<visits.length;j++){
-    const a=visits[i],b=visits[j]; if(a.fid===b.fid||!inter(a.set,b.set).length)continue;
+    const a=visits[i],b=visits[j]; if(a.fid===b.fid||!inter(a.set,b.set).length||!band(a.mask,b.mask))continue;
     const fa=firmById(a.fid),fb=firmById(b.fid);
     const sv=Math.max(tt(fa,H)+tt(O,fb)-tt(fa,fb), tt(fb,H)+tt(O,fa)-tt(fb,fa));
     pairs0.push({a,b,sv,d:dist(a.fid,b.fid)});
@@ -638,17 +677,37 @@ function generate(){
   const days={}; const warn=[];
   for(const d in fixed)days[d]=bestOrder([...new Set(fixed[d])]);
   const ang=r=>{const fs=r.ids.map(firmById);const la=fs.reduce((a,f)=>a+f.lat,0)/fs.length,lo=fs.reduce((a,f)=>a+f.lng,0)/fs.length;return Math.atan2(la-startPoint().lat,lo-startPoint().lng)};
-  const free=W.slice();
-  byB.forEach((rs,b)=>{
-    rs.sort((x,y)=>ang(x)-ang(y));
-    const D=buckets[b], R=rs.length;
-    rs.forEach((r,i)=>{
-      let target=R>=D.length?D[i]:D[R===1?0:Math.round(i*(D.length-1)/(R-1))];
-      if(!target||days[target]){target=free.find(d=>!days[d]&&buckets[b].includes(d))||free.find(d=>!days[d])}
-      if(!target){warn.push(r.ids.map(id=>firmById(id).name).join(", "));return}
-      days[target]=r.ids.slice();
-    });
-  });
+  // ideal day per route (spread inside its bucket by direction), then place the most constrained routes first
+  const want=[];
+  byB.forEach((rs,b)=>{ rs.sort((x,y)=>ang(x)-ang(y)); const D=buckets[b], R=rs.length;
+    rs.forEach((r,i)=>{ const t=R>=D.length?D[Math.min(i,D.length-1)]:D[R===1?0:Math.round(i*(D.length-1)/(R-1))];
+      const allow=band(r.mask,r.set.reduce((m,x)=>m+bm[x],0)); want.push({r,ideal:W.indexOf(t),allow}) }) });
+  // optimal day assignment: window violations (squared) dominate, then closeness to the spread-out ideal day
+  { const fi=W.map((d,i)=>i).filter(i=>!days[W[i]]); const offD=(w,d)=>d<w.lo?daysBetween(d,w.lo):d>w.hi?daysBetween(w.hi,d):0;
+    const wins=want.map(w=>w.r.ids.map(id=>gapWindow(id,st0)).filter(Boolean));
+    const n=want.length, m=Math.max(fi.length,n); const C=[];
+    for(let k=0;k<n;k++){const row=[];for(let j=0;j<m;j++){ if(j>=fi.length){row.push(1e7);continue} const i=fi[j], d=W[i];
+      const v=wins[k].reduce((a,w)=>{const o=offD(w,d);return a+o*o},0);
+      row.push(v*100+(Math.floor(want[k].allow/bit(i))%2?0:400)+Math.abs(i-want[k].ideal)) } C.push(row)}
+    const as=hungarian(C);
+    want.forEach((w,k)=>{const j=as[k]; if(j==null||j>=fi.length){warn.push(w.r.ids.map(id=>firmById(id).name).join(", "));return} days[W[fi[j]]]=w.r.ids.slice()});
+  }
+  // repair: a monthly firm outside its 15–30 day window moves into a day inside (or closer to) the window if it still fits the time limit
+  { const fixedD=new Set(Object.keys(fixed)), drv=x=>x.stops.reduce((a,y)=>a+y.leg,0)+x.back;
+    const off=(w,d)=>d<w.lo?daysBetween(d,w.lo):d>w.hi?daysBetween(w.hi,d):0;
+    for(let pass=0;pass<3;pass++){ let moved=false;
+      const bad=[]; for(const d in days){ if(fixedD.has(d))continue; for(const id of days[d]){const w=gapWindow(id,st0); if(w&&off(w,d))bad.push({id,d,w,o:off(w,d)})} }
+      bad.sort((x,y)=>y.o-x.o);
+      for(const v of bad){ if(!(days[v.d]||[]).includes(v.id))continue; let best=null;
+        const curRest=days[v.d].filter(x=>x!==v.id); const saveSrc=drv(sched(days[v.d],v.d))-(curRest.length?drv(sched(bestOrder(curRest,v.d),v.d)):0);
+        for(const d of W){ const o=off(v.w,d); if(o>=v.o||d===v.d)continue; const cur=days[d]||[];
+          const ord=bestOrder(cur.concat(v.id),d), sc=sched(ord,d); if(sc.late)continue;
+          const add=drv(sc)-(cur.length?drv(sched(cur,d)):0); const c=(o*o-v.o*v.o)*20+add-saveSrc+(cur.length?0:90);
+          if(!best||c<best.c)best={d,ord,c} }
+        if(best){ days[v.d]=curRest.length?bestOrder(curRest,v.d):null; if(!days[v.d])delete days[v.d]; days[best.d]=best.ord; moved=true }
+      }
+      if(!moved)break; }
+  }
   const prev=S.plans[S.month]||{}; const keep=o=>{const r={};for(const k in (o||{})){const [d,id]=k.split("|");if(days[d]&&days[d].includes(id))r[k]=o[k]}return r};
   const lock={}; for(const d in (prev.lock||{})){const a=(prev.days||{})[d]||[],b=days[d]||[];if(a.length&&a.length===b.length&&a.every(x=>b.includes(x))){days[d]=a.slice();lock[d]=1}}
   S.plans[S.month]={generatedAt:Date.now(),days,lock,done:keep(prev.done),notes:keep(prev.notes),dur:keep(prev.dur),dayset:prev.dayset||{},unplaced:warn};
@@ -662,7 +721,7 @@ let SHARED=false;
 function setView(){
   if((location.hash||"").startsWith("#paylasim=")){SHARED=true;showShared();return}
   if(SHARED){SHARED=false;document.body.classList.remove("shared");}
-  view=(location.hash||"#plan").slice(1);if(!["plan","firmalar","rehber","ayarlar"].includes(view))view="plan";document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("active",a.dataset.v===view));render()}
+  view=(location.hash||"#plan").slice(1);if(!["plan","takvim","firmalar","rehber","ayarlar"].includes(view))view="plan";document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("active",a.dataset.v===view));render()}
 window.addEventListener("hashchange",setView);
 
 function render(){
@@ -671,6 +730,7 @@ function render(){
   const demoBanner=S.demo?`<div class="banner"><div class="grow"><b>Örnek verilerle açıldı.</b> Firmalar ve konumlar örnektir. Kendi listenizi girmek için örnekleri temizleyin ya da Excel'den yapıştırın.</div><button class="btn small" data-act="clearDemo">Örnekleri temizle</button><button class="btn small amber" data-act="import">Excel'den yapıştır</button></div>`:"";
   const top=updateBanner()+installBanner()+demoBanner;
   if(view==="plan"){m.innerHTML=top+planView();markFormCounts()}
+  else if(view==="takvim")m.innerHTML=top+calView();
   else if(view==="firmalar")m.innerHTML=top+firmsView();
   else if(view==="rehber"){m.innerHTML=top+directoryView();fillDirectoryForms()}
   else {m.innerHTML=top+settingsView();(async()=>{try{const L=await formsAll();const t=L.reduce((a,x)=>a+x.size,0);const el=$("#bk-size");if(el)el.textContent=L.length?`(${L.length} form, ${fmtSize(t)})`:"(henüz form yok)"}catch(e){}})()}
@@ -678,17 +738,26 @@ function render(){
   syncLabel();
 }
 
+function monthCtl(){ const [y,mo]=S.month.split("-").map(Number);
+  return `<div class="f">Ay<div class="row" style="gap:4px;flex-wrap:nowrap">
+      <button class="btn small" data-act="monPrev" aria-label="Önceki ay">‹</button>
+      <select id="monSel" aria-label="Ay">${TRM.map((n,i)=>`<option value="${i+1}" ${i+1===mo?"selected":""}>${n}</option>`).join("")}</select>
+      <select id="yearSel" aria-label="Yıl">${(()=>{const cy=new Date().getFullYear();const ys=new Set();for(let k=cy-1;k<=cy+5;k++)ys.add(k);ys.add(y);return [...ys].sort().map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")})()}</select>
+      <button class="btn small" data-act="monNext" aria-label="Sonraki ay">›</button></div></div>`}
+/* ---------- Takvim: month at a glance, firm names on each day ---------- */
+function calView(){
+  const P=S.plans[S.month]; const [y,mo]=S.month.split("-").map(Number);
+  const n=P?Object.values(P.days).reduce((a,x)=>a+x.length,0):0;
+  return `<section class="card"><div class="row"><h2 class="grow" style="font-size:28px">${TRM[mo-1]} ${y}${P?` <span class="hint num" style="font-family:var(--body);font-size:15px">${Object.keys(P.days).length} gün · ${n} ziyaret</span>`:""}</h2>${monthCtl()}</div>
+    ${P&&Object.keys(P.days).length?calendar(P,true):`<div class="empty" style="margin-top:14px">Bu ay için henüz plan yok. <a href="#plan">Plan</a> sekmesinden oluşturun.</div>`}</section>`;
+}
 function planView(){
   const P=S.plans[S.month]; const [y,mo]=S.month.split("-").map(Number);
   const st0=monthStart(S.month); const W=workDays(S.month).filter(d=>d>=st0); const located=S.firms.filter(f=>hasLoc(f)&&!isExcluded(f));
   const nVisits=located.reduce((a,f)=>a+(f.freq||1),0);
   let head=`<section class="card"><div class="row">
     <h2 class="grow" style="font-size:28px">${TRM[mo-1]} ${y}</h2>
-    <div class="f">Ay<div class="row" style="gap:4px;flex-wrap:nowrap">
-      <button class="btn small" data-act="monPrev" aria-label="Önceki ay">‹</button>
-      <select id="monSel" aria-label="Ay">${TRM.map((n,i)=>`<option value="${i+1}" ${i+1===mo?"selected":""}>${n}</option>`).join("")}</select>
-      <select id="yearSel" aria-label="Yıl">${(()=>{const cy=new Date().getFullYear();const ys=new Set();for(let k=cy-1;k<=cy+5;k++)ys.add(k);ys.add(y);return [...ys].sort().map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")})()}</select>
-      <button class="btn small" data-act="monNext" aria-label="Sonraki ay">›</button></div></div>
+    ${monthCtl()}
     <label class="f" for="pstart">Başlangıç günü<input type="date" id="pstart" min="${S.month}-01" max="${monthLast(S.month)}" value="${st0}"></label>
     <button class="btn amber" data-act="addExtra">Gidilecek yer ekle</button>
     <button class="btn" data-act="pickExclude" title="Otomatik plana alınacak firmaları seçin">Firma seçimi <span class="num" style="color:var(--muted)">${S.firms.filter(f=>hasLoc(f)&&!isExcluded(f)).length}/${S.firms.filter(hasLoc).length}</span></button>
@@ -727,22 +796,25 @@ function planView(){
   return `<div class="plan-grid"><aside class="plan-side">${head}</aside><div class="rightcol">${poolHtml()}<section class="days">${cards||`<div class="empty card">Henüz planlı gün yok. Firmaları havuzdan takvimdeki günlere sürükleyin ya da dokunarak yerleştirin.</div>`}</section></div></div>`;
 }
 
-function calendar(P){
+function calendar(P,big){
   const [y,m]=S.month.split("-").map(Number); const first=new Date(y,m-1,1); const off=(first.getDay()+6)%7;
   const n=new Date(y,m,0).getDate();
-  let h=`<div class="cal" style="margin-top:14px">${["Pt","Sa","Ça","Pe","Cu","Ct","Pz"].map(d=>`<div class="h">${d}</div>`).join("")}`;
-  for(let i=0;i<off;i++)h+=`<div class="cell out"></div>`;
+  const nowk=big&&!S.settings.weekdays.includes(6)&&!S.settings.weekdays.includes(0);
+  let h=`<div class="cal${big?" big":""}${nowk?" nowk":""}" style="margin-top:14px">${["Pt","Sa","Ça","Pe","Cu","Ct","Pz"].map((d,i)=>`<div class="h${i>=5?" wkx":""}">${d}</div>`).join("")}`;
+  for(let i=0;i<off;i++)h+=`<div class="cell out${i>=5?" wkx":""}"></div>`;
   for(let d=1;d<=n;d++){
     const dt=new Date(y,m-1,d), ds=ymd(dt), wk=!S.settings.weekdays.includes(dt.getDay());
     const hol=isHoliday(ds), offd=S.offDays[ds];
-    const ids=P&&P.days[ds]; let cls="cell", inner=`<span class="d">${d}</span>`;
-    if(wk){cls+=" weekend"}
+    const ids=P&&P.days[ds]; let cellTitle=""; let cls="cell", inner=`<span class="d">${d}</span>`;
+    if(wk){cls+=" weekend"+(dt.getDay()%6===0?" wkx":"")}
     else if(hol||offd){cls+=" off";inner+=`<span class="sp">${hol?"Tatil":"İzin"}</span>`}
     else if(!ids&&ds<monthStart(S.month)){cls+=" off";inner+=`<span class="sp" title="Başlangıç gününden önce">Plan dışı</span>`}
-    else if(ids){const s=sched(ids,ds);const allDone=s.stops.every(x=>P.done[ds+"|"+x.id]);cls+=" has"+(s.late?" late":"")+(allDone?" alldone":"");inner+=`<span class="pill">${s.stops.length}<span class="hide-sm"> firma</span></span><span class="sp time">→ ${fmt(limitMode()==="home"?s.end:s.lastDep)}</span>`}
+    else if(ids){const s=sched(ids,ds);const allDone=s.stops.every(x=>P.done[ds+"|"+x.id]);cls+=" has"+(s.late?" late":"")+(allDone?" alldone":"");inner+=`<span class="pill">${s.stops.length}<span class="hide-sm"> firma</span></span>${big?`<span class="cfs">${s.stops.map(x=>`<span class="cf${P.done[ds+"|"+x.id]?" dn":""}">${esc(x.f.name)}</span>`).join("")}</span>`:""}<span class="sp time">→ ${fmt(limitMode()==="home"?s.end:s.lastDep)}</span>`;cellTitle=s.stops.map(x=>x.f.name).join(", ")}
     else if(P){inner+=`<span class="sp">Yedek</span>`}
-    h+= wk?`<div class="${cls}" data-drop="${ds}" data-act="wkcell" data-d="${ds}">${inner}</div>`:`<button class="${cls}" data-drop="${ds}" data-act="${ids?"goto":"toggleOff"}" data-d="${ds}" title="${ids?"Güne git":hol?"Resmî tatil":"İzin / tatil olarak işaretle"}">${inner}</button>`;
+    if(big){h+=`<${ids?"button":"div"} class="${cls}" ${ids?`data-act="gotoPlan" data-d="${ds}" title="${esc(cellTitle)} – planda aç"`:""}>${inner}</${ids?"button":"div"}>`;continue}
+    h+= wk?`<div class="${cls}" data-drop="${ds}" data-act="wkcell" data-d="${ds}">${inner}</div>`:`<button class="${cls}" data-drop="${ds}" data-act="${ids?"goto":"toggleOff"}" data-d="${ds}" title="${ids?esc(cellTitle)+" – güne git":hol?"Resmî tatil":"İzin / tatil olarak işaretle"}">${inner}</button>`;
   }
+  if(big)return h+`</div><p class="hint" style="margin:8px 0 0">Bir güne dokunarak Plan sekmesinde o günün ayrıntısını açabilirsiniz. Üstü çizili firmalar tamamlandı.</p>`;
   return h+`</div><p class="hint" style="margin:6px 0 0">${SEL?"Seçili firmayı eklemek için bir güne, çıkarmak için mavi çerçeveli güne dokunun.":"Boş bir güne dokunun: izin/tatil olarak işaretlenir ya da işaret kalkar. Firmaları bu takvime sürükleyebilirsiniz."}</p>`;
 }
 
@@ -929,6 +1001,9 @@ function settingsView(){
       ${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" data-wd="${d}" ${st.weekdays.includes(d)?"checked":""}> ${TRD[d]}</label>`).join("")}
     </div></div>
     <label class="f" for="s-maps" style="max-width:320px">Yol tarifi uygulaması<select id="s-maps"><option value="google" ${mapsPref()==="google"?"selected":""}>Google Haritalar</option><option value="apple" ${mapsPref()==="apple"?"selected":""}>Apple Haritalar</option></select></label>
+    <div><div class="hint" style="margin-bottom:6px">Ayda bir ziyaret edilen firmalarda, bir önceki ziyaretten sonra</div><div class="row" style="gap:8px">
+      <label class="f" for="s-gmin" style="max-width:150px">En az (gün)<input type="number" id="s-gmin" min="1" max="60" value="${gapRange().lo}"></label>
+      <label class="f" for="s-gmax" style="max-width:150px">En çok (gün)<input type="number" id="s-gmax" min="1" max="90" value="${gapRange().hi}"></label></div></div>
     <label class="f" for="s-rf" style="max-width:320px">Yol katsayısı (kuş uçuşu × katsayı)<input type="number" id="s-rf" min="1" max="2" step="0.05" value="${st.roadFactor}"></label>
     <p class="hint" style="margin:0">Süre tahmini: şehir içi ~40 km/s, şehirlerarası 65–80 km/s, her yol için +5 dk park payı. Tahminler kısa geliyorsa katsayıyı artırın. Resmî tatiller otomatik düşülür; dini bayramları ve izinleri takvimden işaretleyin.</p>
     <div class="row"><button class="btn primary" data-act="saveSettings">Kaydet</button></div>
@@ -953,6 +1028,14 @@ function closeModal(){$("#ov").classList.remove("open");OB_OPEN=false}
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov"&&!OB_OPEN)closeModal()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!OB_OPEN)closeModal()});
 
+function personRow(x,i){x=x||{};return `<fieldset class="person"><legend>Kişi</legend><button type="button" class="pdel" data-act="rmPerson" title="Bu kişiyi kaldır" aria-label="Bu kişiyi kaldır">✕</button>
+  <div class="grid2">
+    <label class="f">Ad Soyad<input type="text" data-p="name" value="${esc(x.name||"")}" autocomplete="off"></label>
+    <label class="f">Görevi<input type="text" data-p="role" value="${esc(x.role||"")}" placeholder="Bakım şefi, satın alma…" autocomplete="off"></label>
+    <label class="f">Telefon<input type="tel" data-p="phone" value="${esc(x.phone||"")}" placeholder="0 5xx xxx xx xx"></label>
+    <label class="f">E-posta<input type="email" data-p="email" value="${esc(x.email||"")}" autocomplete="off"></label>
+  </div></fieldset>`}
+function readPeople(){return [...document.querySelectorAll("#m-people .person")].map(el=>{const o={};el.querySelectorAll("[data-p]").forEach(i=>o[i.dataset.p]=i.value.trim());return o})}
 function firmModal(f){ setTimeout(()=>{const box=document.getElementById("m-forms");if(box)renderFormList(box,box.dataset.firm)},0);
   const isNew=!f; f=f||{name:"",raw:"",freq:1,visitMin:null,note:""};
   openModal(`<h2 style="font-size:24px">${isNew?"Firma ekle":"Firmayı düzenle"}</h2>
@@ -963,13 +1046,9 @@ function firmModal(f){ setTimeout(()=>{const box=document.getElementById("m-form
       <label class="f" for="m-vm">Bu firmada ortalama süre (dk) – boşsa ${S.settings.visitMin} dk<input type="number" id="m-vm" min="15" step="15" value="${f.visitMin||""}"></label>
     </div>
     <label class="f" for="m-note">Not<input type="text" id="m-note" value="${esc(f.note||"")}"></label>
-    <details class="sect" ${f.contact||f.phone||f.email||f.address?"open":""}><summary>İletişim bilgileri</summary>
-      <div class="grid2">
-        <label class="f" for="m-contact">Yetkili kişi<input type="text" id="m-contact" value="${esc(f.contact||"")}" placeholder="Ad Soyad / görevi" autocomplete="off"></label>
-        <label class="f" for="m-phone">Telefon<input type="tel" id="m-phone" value="${esc(f.phone||"")}" placeholder="0 5xx xxx xx xx"></label>
-        <label class="f" for="m-phone2">2. telefon<input type="tel" id="m-phone2" value="${esc(f.phone2||"")}"></label>
-        <label class="f" for="m-email">E-posta<input type="email" id="m-email" value="${esc(f.email||"")}" autocomplete="off"></label>
-      </div>
+    <details class="sect" ${peopleOf(f).length||f.address?"open":""}><summary>İletişim bilgileri</summary>
+      <div id="m-people">${(peopleOf(f).length?peopleOf(f):[{}]).map(personRow).join("")}</div>
+      <button type="button" class="btn small" data-act="addPerson" style="align-self:flex-start">+ Kişi ekle</button>
       <label class="f" for="m-address">Adres<textarea id="m-address" style="min-height:56px;font-family:var(--body);font-size:14px">${esc(f.address||"")}</textarea></label>
     </details>
     ${f.id?`<details class="sect" open><summary>Servis formları</summary><div id="m-forms" data-firm="${f.id}"><span class="hint">Yükleniyor…</span></div>
@@ -1004,6 +1083,7 @@ function doImport(){
     if(p.err)bad.push(name+": "+p.err);
     out.push({id:uid(),name,raw,lat:p.err?null:p.lat,lng:p.err?null:p.lng,freq:[1,2,4].includes(fq)?fq:1,visitMin:dm,note:"",
       contact:(parts[4]||"").trim(),phone:(parts[5]||"").trim(),email:(parts[6]||"").trim(),address:(parts[7]||"").trim()});
+    {const nf=out[out.length-1];nf.people=peopleOf(nf)}
   }
   if(!out.length&&!bad.length){$("#m-res").textContent="Satır bulunamadı.";return}
   if(repl||S.demo){S.firms=out;S.plans={}}else S.firms=S.firms.concat(out);
@@ -1219,7 +1299,7 @@ async function showShared(){
     <p class="hint" style="text-align:center">Servis Rotası ile hazırlandı · <a href="${location.pathname}#plan">kendi planınızı yapın</a></p>`;
 }
 /* ---------- beta: version, feedback, first-run guide ---------- */
-const APP_VERSION="1.14.1";
+const APP_VERSION="1.15.0";
 document.getElementById("appver").textContent="v"+APP_VERSION;
 function feedbackModal(pre){
   openModal(`<h2 style="font-size:24px">Geri bildirim</h2>
@@ -1331,12 +1411,10 @@ function directoryView(){
     <input type="text" id="dirq" placeholder="Firma, kişi, telefon ara…" aria-label="Rehberde ara" style="max-width:260px"><button class="btn primary" data-act="add">Firma ekle</button></div>
     <p class="hint" style="margin:6px 0 0">Tüm firmalarınız iletişim bilgileri, ziyaret düzeni ve servis formlarıyla. Telefona dokunarak arayabilir, adrese dokunarak haritada açabilirsiniz.</p></section>
     ${fs.length?`<section class="dir">${fs.map(f=>{const L=lastInfo(f),h=c[f.id]||0,n=needOf(f);const dates=planDatesOf(f.id).map(d=>d.split("-").reverse().slice(0,2).join("."));
-      return `<article class="dcard" data-dir="${esc([f.name,f.contact,f.phone,f.phone2,f.email,f.address,f.note].filter(Boolean).join(" ").toLocaleLowerCase("tr"))}">
+      return `<article class="dcard" data-dir="${esc([f.name,...peopleOf(f).flatMap(x=>[x.name,x.role,x.phone,x.email]),f.address,f.note].filter(Boolean).join(" ").toLocaleLowerCase("tr"))}">
         <div class="row" style="align-items:flex-start"><h3 class="grow" style="font-size:21px">${esc(f.name)}</h3>${f.paused?`<span class="chip">Pasif</span>`:""}<button class="btn small" data-act="edit" data-f="${f.id}">Düzenle</button></div>
         <dl class="dl">
-          ${f.contact?`<dt>Yetkili</dt><dd>${esc(f.contact)}</dd>`:""}
-          ${f.phone||f.phone2?`<dt>Telefon</dt><dd>${[tel(f.phone),tel(f.phone2)].filter(Boolean).join(" · ")}</dd>`:""}
-          ${f.email?`<dt>E-posta</dt><dd><a href="mailto:${esc(f.email)}">${esc(f.email)}</a></dd>`:""}
+          ${peopleOf(f).map((x,i)=>`<dt>${i?"":"Yetkililer"}</dt><dd class="pcard"><b>${esc(x.name||"(adsız)")}</b>${x.role?` <span class="hint">· ${esc(x.role)}</span>`:""}${x.phone||x.email?`<br>${[tel(x.phone),x.email?`<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:""].filter(Boolean).join(" · ")}`:""}</dd>`).join("")}
           ${f.address?`<dt>Adres</dt><dd>${esc(f.address)}</dd>`:""}
           <dt>Konum</dt><dd>${hasLoc(f)?`<a href="${esc(navUrl(f))}" target="_blank" rel="noopener">Yol tarifi al</a> · <a href="https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lng}" target="_blank" rel="noopener">Google</a> · <a href="https://maps.apple.com/?ll=${f.lat},${f.lng}&q=${encodeURIComponent(f.name)}" target="_blank" rel="noopener">Apple</a> <span class="hint">${f.lat.toFixed(4)}, ${f.lng.toFixed(4)}</span>`:`<span class="loc-bad">Konum gerekli</span>`}</dd>
           <dt>Ziyaret</dt><dd>Ayda ${n} · ${f.visitMin||S.settings.visitMin} dk · bu ay ${h}/${n} planlı${dates.length?` (${dates.join(", ")})`:""}</dd>
@@ -1345,7 +1423,7 @@ function directoryView(){
           <dt>Servis formları</dt><dd><div data-dirforms="${f.id}"><span class="hint">…</span></div>
             <label class="btn small" style="margin-top:6px">+ Form ekle<input type="file" data-formfile="${f.id}" accept="image/*,application/pdf" multiple hidden></label></dd>
         </dl>
-        ${!f.contact&&!f.phone&&!f.email&&!f.address?`<p class="hint" style="margin:6px 0 0">İletişim bilgisi yok – “Düzenle” ile ekleyin.</p>`:""}
+        ${!peopleOf(f).length&&!f.address?`<p class="hint" style="margin:6px 0 0">İletişim bilgisi yok – “Düzenle” ile ekleyin.</p>`:""}
       </article>`}).join("")}</section>`:`<div class="card empty">Henüz firma yok.</div>`}`;
 }
 async function fillDirectoryForms(){ let all=[];try{all=await formsAll()}catch(e){}
@@ -1377,7 +1455,8 @@ function planDatesOf(fid){const P=S.plans[S.month];if(!P)return[];return Object.
 function needOf(f){return Math.max(1,Math.min(4,f.freq||1))}
 function suggestDays(fid,count){
   const P=S.plans[S.month]||{days:{}}; const f=firmById(fid); if(!f||!hasLoc(f))return[];
-  const fq=needOf(f); const W=workDays(S.month).filter(d=>d>=monthStart(S.month)); if(!W.length)return[];
+  const fq=needOf(f); let W=workDays(S.month).filter(d=>d>=monthStart(S.month)); if(!W.length)return[];
+  if(fq===1){const w=gapWindow(fid,W[0]);if(w){const In=W.filter(d=>d>=w.lo&&d<=w.hi);if(In.length)W=In}}
   const have=planDatesOf(fid); const out=[];
   const chunks=[];for(let i=0;i<fq;i++)chunks.push(W.slice(Math.round(i*W.length/fq),Math.round((i+1)*W.length/fq)));
   const costOn=d=>{const cur=P.days[d]||[];if(cur.includes(fid))return null;const ord=bestOrder(cur.concat(fid));const sc=sched(ord,d);if(sc.late)return null;const e=sc.end;return cur.length?e-sched(cur,d).end:600+e};
@@ -1399,6 +1478,7 @@ function nearDays(fid,n){
   for(const d of days){
     const cur=P.days[d]||[]; if(cur.includes(fid))continue;
     if(gap&&have.some(h=>Math.abs(daysBetween(h,d))<gap))continue;
+    if(need===1){const w=gapWindow(fid,d);if(w&&(d<w.lo||d>w.hi)&&W.some(x=>x>=w.lo&&x<=w.hi))continue}
     const ord=bestOrder(cur.concat(fid),d); const sc=sched(ord,d);
     const over=sc.late?(limitMode()==="home"?sc.end:sc.lastDep)-toMin(sc.limit):0;
     if(cur.length){
@@ -1470,19 +1550,32 @@ function poolHtml(){
     ${exc.length?`<div class="hint" style="font-weight:600">Bu ay hariç tutulanlar <button class="btn small ghost" data-act="pickExclude" style="padding:0 6px;font-size:12px">Düzenle</button></div><div class="chips excl">${exc.map(chip).join("")}</div>`:""}
   </details>`;
 }
+// best day inside a monthly firm's 15–30 day window (same-area day that still fits first)
+function gapFix(fid,from){ const w=gapWindow(fid,from); if(!w)return null; const P=S.plans[S.month]||{days:{}}; const f=firmById(fid);
+  const W=workDays(S.month).filter(d=>d>=monthStart(S.month)&&d>=w.lo&&d<=w.hi&&d!==from); let best=null;
+  for(const d of W){const cur=(P.days[d]||[]).filter(x=>x!==fid);const sc=sched(bestOrder(cur.concat(fid),d),d);if(sc.late)continue;
+    const nk=cur.length?Math.min(...cur.map(id=>{const g=firmById(id);return g&&hasLoc(g)?km(f,g):999})):60; const c=nk+(cur.length?0:20);
+    if(!best||c<best.c)best={d,c}} return best&&best.d }
 function freqWarnings(){
   const P=S.plans[S.month]; if(!P)return ""; const c=planCounts(S.month);
   const fs=S.firms.filter(f=>hasLoc(f)&&!isExcluded(f));
   const partial=fs.filter(f=>needOf(f)>1&&(c[f.id]||0)>0&&(c[f.id]||0)<needOf(f));
   const none=fs.filter(f=>!c[f.id]);
   const close=fs.filter(f=>needOf(f)>1&&(c[f.id]||0)>=2).map(f=>{const ds=planDatesOf(f.id);let mg=99,pair=null;for(let i=1;i<ds.length;i++){const g=daysBetween(ds[i-1],ds[i]);if(g<mg){mg=g;pair=[ds[i-1],ds[i]]}}return {f,mg,pair}}).filter(x=>x.mg<Math.floor(30/needOf(x.f)/2));
-  if(!partial.length&&!none.length&&!close.length)return "";
+  const g=gapRange(), gaps=fs.filter(f=>needOf(f)===1&&(c[f.id]||0)>0).map(f=>{const d=planDatesOf(f.id)[0];const w=gapWindow(f.id,d);if(!w)return null;const n=daysBetween(w.prev,d);return n<g.lo||n>g.hi?{f,d,n,w}:null}).filter(Boolean);
+  const W1=workDays(S.month).filter(d=>d>=monthStart(S.month)); const forced=gaps.filter(x=>W1.length&&x.w.hi<W1[0]);
+  gaps.forEach(x=>{if(!forced.includes(x))x.sug=gapFix(x.f.id,x.d)}); const over=x=>x.n<g.lo?g.lo-x.n:x.n-g.hi;
+  const mild=gaps.filter(x=>!forced.includes(x)&&!x.sug&&over(x)<=5), gapsF=gaps.filter(x=>!forced.includes(x)&&!mild.includes(x));
+  if(!partial.length&&!none.length&&!close.length&&!gaps.length)return "";
   const dd=d=>d.split("-").reverse().slice(0,2).join(".");
   return `<div class="fwarn" role="status">
     ${partial.map(f=>{const h=c[f.id],n=needOf(f),sug=suggestDays(f.id,n-h);return `<div class="it"><span class="grow"><b>${esc(f.name)}</b> ayda ${n} ziyaret gerektiriyor, planda ${h}. ${sug.length?`Önerilen gün${sug.length>1?"ler":""}: ${sug.map(dd).join(", ")}`:"Uygun gün bulunamadı; bir yedek güne elle ekleyin."}</span>
       ${sug.length?`<button class="btn small primary" data-act="autoFill" data-f="${f.id}">Önerilen günlere ekle</button>`:""}<button class="btn small" data-act="pickFirm" data-f="${f.id}">Elle yerleştir</button></div>`}).join("")}
     ${partial.length>1?`<div class="it"><span class="grow"></span><button class="btn small amber" data-act="autoFillAll">Tüm eksikleri önerilen günlere ekle</button></div>`:""}
     ${close.map(x=>`<div class="it"><span class="grow"><b>${esc(x.f.name)}</b> ziyaretleri birbirine çok yakın (${dd(x.pair[0])} ve ${dd(x.pair[1])}). Ayda ${needOf(x.f)} ziyaret için aralarında yaklaşık ${Math.round(30/needOf(x.f))} gün olmalı; birini “Taşı…” ile ileri alın.</span></div>`).join("")}
+    ${forced.length?`<div class="it"><span class="grow"><b>${forced.length} firma</b> için ${g.hi} günlük sınır bu ay sağlanamıyor: son ziyaretlerinden ${g.hi} gün sonrası ayın ilk iş gününden (${dd(W1[0])}) önceye denk geliyor. ${forced.slice(0,6).map(x=>esc(x.f.name)+" "+x.n+" gün").join(", ")}${forced.length>6?"…":""}. Bunları ayın ilk günlerinde tutmanız yeterli.</span></div>`:""}
+    ${mild.length?`<div class="it"><span class="grow"><b>${mild.length} firma</b> ${g.lo}–${g.hi} gün aralığını birkaç gün kaçırıyor (tatil, hafta sonu ya da dolu günler nedeniyle): ${mild.slice(0,6).map(x=>esc(x.f.name)+" "+x.n+" gün").join(", ")}${mild.length>6?"…":""}.</span></div>`:""}
+    ${gapsF.map(x=>{const sug=x.sug;return `<div class="it"><span class="grow"><b>${esc(x.f.name)}</b> önceki ziyaretten (${dd(x.w.prev)}) ${x.n} gün sonra planlı (${dd(x.d)}). Aralık ${g.lo}–${g.hi} gün olmalı: ${dd(x.w.lo)} – ${dd(x.w.hi)}.</span>${sug?`<button class="btn small primary" data-act="gapMove" data-f="${x.f.id}" data-from="${x.d}" data-to="${sug}">${dd(sug)} gününe taşı</button>`:""}<button class="btn small" data-act="pickFirm" data-f="${x.f.id}">Elle yerleştir</button></div>`}).join("")}
     ${none.length?`<div class="it"><span class="grow"><b>${none.length} firma</b> bu ay planda yok: ${none.slice(0,6).map(f=>esc(f.name)).join(", ")}${none.length>6?"…":""}</span><button class="btn small" data-act="showPool">Havuzda göster</button></div>`:""}
   </div>`;
 }
@@ -1641,6 +1734,9 @@ document.addEventListener("click",async e=>{
   else if(a==="close")closeModal();
   else if(a==="add")firmModal(null);
   else if(a==="rmHist"){b.remove()}
+  else if(a==="gapMove"){moveStop(b.dataset.from,b.dataset.f,b.dataset.to)}
+  else if(a==="addPerson"){const box=$("#m-people");box.insertAdjacentHTML("beforeend",personRow({}));const ins=box.querySelectorAll(".person");ins[ins.length-1].querySelector("input").focus()}
+  else if(a==="rmPerson"){const box=$("#m-people");b.closest(".person").remove();if(!box.querySelector(".person"))box.insertAdjacentHTML("beforeend",personRow({}))}
   else if(a==="addExtra")extraModal(null,b.dataset.d);
   else if(a==="near")extraModal(b.dataset.x);
   else if(a==="saveExtra")saveExtra(b.dataset.x);
@@ -1649,7 +1745,7 @@ document.addEventListener("click",async e=>{
     const name=$("#m-name").value.trim(); if(!name){toast("Firma adı gerekli");return}
     const raw=$("#m-loc").value.trim(); const p=parseLoc(raw,hasLoc(S.settings.office)?S.settings.office:S.settings.home);
     const data={name,raw,lat:p.err?null:p.lat,lng:p.err?null:p.lng,freq:+$("#m-freq").value,visitMin:+$("#m-vm").value||null,note:$("#m-note").value.trim(),paused:$("#m-paused").checked,
-      contact:$("#m-contact").value.trim(),phone:$("#m-phone").value.trim(),phone2:$("#m-phone2").value.trim(),email:$("#m-email").value.trim(),address:$("#m-address").value.trim()};
+      address:$("#m-address").value.trim()}; setPeople(data,readPeople());
     const hist=[...document.querySelectorAll("#m-hist [data-h]")].map(x=>x.dataset.h); const nl=$("#m-last").value; if(nl&&!hist.includes(nl))hist.push(nl); data.history=hist.sort();
     if(b.dataset.f){Object.assign(firmById(b.dataset.f),data)}else S.firms.push({id:uid(),...data});
     S.demo=false; save(); closeModal(); render(); toast(p.err?"Kaydedildi – konum eksik":"Kaydedildi");
@@ -1665,6 +1761,7 @@ document.addEventListener("click",async e=>{
     for(const [id,key] of [["s-office","office"],["s-home","home"]]){const raw=$("#"+id).value.trim();const p=parseLoc(raw,key==="home"&&hasLoc(st.office)?st.office:ref);st[key]=p.err?{raw}:{raw,lat:p.lat,lng:p.lng}}
     st.viaOffice=$("#s-via").checked; st.officeArrive=$("#s-oa").value||"09:00"; st.officeLeave=$("#s-ol").value||"10:00"; st.homeBy=$("#s-hb").value||"18:00"; st.lastLeave=$("#s-ll").value||"17:00"; st.limitMode=(document.querySelector('input[name="s-lm"]:checked')||{}).value||"leave"; if($("#s-maps"))st.mapsApp=$("#s-maps").value;
     st.visitMin=Math.max(15,+$("#s-vm").value||120); st.roadFactor=Math.min(2,Math.max(1,+$("#s-rf").value||1.3));
+    {const a=Math.min(60,Math.max(1,+$("#s-gmin").value||15)),z=Math.min(90,Math.max(a,+$("#s-gmax").value||30));st.gapMin=a;st.gapMax=z}
     st.weekdays=[...document.querySelectorAll("[data-wd]")].filter(x=>x.checked).map(x=>+x.dataset.wd);
     S.demo=false; save(); render();
     toast(!hasLoc(st.home)||(st.viaOffice&&!hasLoc(st.office))?"Kaydedildi – ev/ofis konumu eksik":(S.plans[S.month]?"Kaydedildi · mevcut planı yeni kurala göre yeniden oluşturabilirsiniz":"Ayarlar kaydedildi"));
@@ -1680,6 +1777,7 @@ document.addEventListener("click",async e=>{
     save();render();toast("Bu ayın planı temizlendi (servis geçmişi korunur)");
   }
   else if(a==="toggleOff"){const d=b.dataset.d;if(S.offDays[d])delete S.offDays[d];else S.offDays[d]=1;save();render()}
+  else if(a==="gotoPlan"){const d=b.dataset.d;location.hash="#plan";setTimeout(()=>{const el=document.getElementById("d-"+d);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}},80)}
   else if(a==="goto"){const el=document.getElementById("d-"+b.dataset.d);if(el){el.scrollIntoView({behavior:"smooth",block:window.innerWidth>=1080?"center":"start"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}}
   else if(a==="xlsx")exportXlsx();
   else if(a==="geo")useMyLocation(b.dataset.t);
@@ -1706,7 +1804,7 @@ async function exportXlsx(){
   const wb=XLSX.utils.book_new(); const ws=XLSX.utils.aoa_to_sheet(tableRows());
   ws["!cols"]=[{wch:11},{wch:10},{wch:5},{wch:34},{wch:7},{wch:8},{wch:7},{wch:8},{wch:12},{wch:40},{wch:50}];
   XLSX.utils.book_append_sheet(wb,ws,"Plan");
-  const fr=[["Firma","Yetkili","Telefon","2. Telefon","E-posta","Adres","Enlem","Boylam","Ayda ziyaret","Süre (dk)","Son servis","Not"],...S.firms.map(f=>[f.name,f.contact||"",f.phone||"",f.phone2||"",f.email||"",f.address||"",f.lat,f.lng,f.freq||1,f.visitMin||S.settings.visitMin,(lastInfo(f).last||"").split("-").reverse().join("."),f.note||""])];
+  const fr=[["Firma","Yetkili","Telefon","Diğer kişiler","E-posta","Adres","Enlem","Boylam","Ayda ziyaret","Süre (dk)","Son servis","Not"],...S.firms.map(f=>[f.name,f.contact||"",f.phone||"",peopleOf(f).slice(1).map(x=>[x.name,x.role&&"("+x.role+")",x.phone,x.email].filter(Boolean).join(" ")).join("; "),f.email||"",f.address||"",f.lat,f.lng,f.freq||1,f.visitMin||S.settings.visitMin,(lastInfo(f).last||"").split("-").reverse().join("."),f.note||""])];
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(fr),"Firmalar");
   const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});
   await shareOrDownload(`Servis_Plani_${S.month}.xlsx`,new Uint8Array(buf),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
