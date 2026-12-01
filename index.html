@@ -105,6 +105,7 @@ textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,Consolas,mon
 .cal.big{gap:6px}.cal.big .cell{min-height:112px;padding:6px 8px;gap:4px}.cal.big .cf{font-size:12.5px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-left:6px;border-left:2px solid var(--primary)}.cal.big .cell.late .cf{border-left-color:var(--danger)}.cal.big .cf.dn{border-left-color:var(--line)}
 @media (max-width:640px){.cal.big.nowk{grid-template-columns:repeat(5,minmax(0,1fr))}.cal.big.nowk .wkx{display:none}.cal.big{gap:3px}.cal.big .cell{min-height:86px;padding:3px 4px}.cal.big .cf{font-size:10.5px;padding-left:4px;-webkit-line-clamp:2;line-height:1.2}.cal.big .pill{display:none}}
 @media (max-width:420px){nav.tabs a{padding:6px 9px}}
+.cal .cell.gapout{background-image:repeating-linear-gradient(135deg,transparent,transparent 6px,rgba(196,120,0,.13) 6px,rgba(196,120,0,.13) 9px);border-style:dashed}.cal .cell.gapin{box-shadow:inset 0 -3px 0 var(--ok,#2e7d32)}
 .cfs{display:flex;flex-direction:column;gap:1px;min-width:0}.cf{font-size:10.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.cf.dn{text-decoration:line-through;color:var(--muted)}@media (max-width:560px){.cf{font-size:9px}}
 .cell .d{font-weight:600;font-variant-numeric:tabular-nums}
 .cell.out{visibility:hidden}
@@ -589,6 +590,18 @@ function sched(ids,ds){
   return {stops,back,end,lastDep,late:stops.length>0&&metric>toMin(cfg.limitTime),limit:cfg.limitTime,start,direct:cfg.direct};
 }
 const endOf=(ids,ds)=>sched(ids,ds).end;
+/* day totals: driving (incl. home→office), km, time at firms, whole working time (leave home → back home) */
+function dayStats(ids,ds){ const st=S.settings, s=sched(ids,ds), cfg=dayCfg(ds); let km=0, drive=s.stops.reduce((a,x)=>a+x.leg,0)+s.back, prev=s.start;
+  for(const x of s.stops){km+=roadKm(prev,x.f);prev=x.f} if(s.stops.length)km+=roadKm(prev,st.home);
+  let leave=toMin(cfg.startT);
+  if(!cfg.direct&&hasLoc(st.home)&&hasLoc(st.office)){const h2o=tt(st.home,st.office);drive+=h2o;km+=roadKm(st.home,st.office);leave=toMin(cfg.officeArrive)-h2o}
+  return {s,km,drive,visit:s.stops.reduce((a,x)=>a+x.dur,0),work:s.stops.length?s.end-leave:0} }
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h} sa ${r} dk`:`${h} sa`):`${r} dk`};
+/* manual placement of a monthly firm: how a date fits the 15–30 day rule (only while it has no other visit this month) */
+function gapFit(fid,d,from){ const f=firmById(fid); if(!f||f.extra||needOf(f)!==1)return null;
+  if(planDatesOf(fid).some(x=>x!==from&&x!==d))return null; const w=gapWindow(fid,d); if(!w)return null;
+  const n=daysBetween(w.prev,d), g=gapRange(); return {n,ok:n>=g.lo&&n<=g.hi,w,g} }
+function gapNote(fid,d,from){const x=gapFit(fid,d,from);if(!x||x.ok)return "";return ` · dikkat: önceki ziyaretten ${x.n} gün sonra (${x.g.lo}–${x.g.hi} gün aralığı dışında)`}
 function perms(a){if(a.length<=1)return[a];const out=[];a.forEach((x,i)=>perms(a.slice(0,i).concat(a.slice(i+1))).forEach(p=>out.push([x].concat(p))));return out}
 // keep a manually ordered day as it is; new stops go to the cheapest gap
 function isLocked(ds){const P=ds&&S.plans[ds.slice(0,7)];return !!(P&&P.lock&&P.lock[ds])}
@@ -805,7 +818,7 @@ function monthCtl(){ const [y,mo]=S.month.split("-").map(Number);
 function calView(){
   const P=S.plans[S.month]; const [y,mo]=S.month.split("-").map(Number);
   const n=P?Object.values(P.days).reduce((a,x)=>a+x.length,0):0;
-  return `<section class="card"><div class="row"><h2 class="grow" style="font-size:28px">${TRM[mo-1]} ${y}${P?` <span class="hint num" style="font-family:var(--body);font-size:15px">${Object.keys(P.days).length} gün · ${n} ziyaret</span>`:""}</h2>${monthCtl()}</div>
+  return `<section class="card"><div class="row"><h2 class="grow" style="font-size:28px">${TRM[mo-1]} ${y}${P?` <span class="hint num" style="font-family:var(--body);font-size:15px">${Object.keys(P.days).length} gün · ${n} ziyaret${(()=>{let k=0,dr=0,w=0;for(const d in P.days){const t=dayStats(P.days[d],d);k+=t.km;dr+=t.drive;w+=t.work}return ` · ${Math.round(k).toLocaleString("tr-TR")} km · ${hm(dr)} yol · ${hm(w)} toplam`})()}</span>`:""}</h2>${monthCtl()}</div>
     ${P&&Object.keys(P.days).length?calendar(P,true):`<div class="empty" style="margin-top:14px">Bu ay için henüz plan yok. <a href="#plan">Plan</a> sekmesinden oluşturun.</div>`}</section>`;
 }
 function planView(){
@@ -827,15 +840,18 @@ function planView(){
     <div class="row" style="margin-top:10px"><button class="btn" data-act="manualPlan">Elle planla (sürükle-bırak)</button></div>${calendar(null)}</section>`;
   }
   const dates=Object.keys(P.days).sort();
-  let late=0,drive=0,doneN=0,totalN=0;
-  const cards=dates.map(ds=>{const s=sched(P.days[ds],ds);if(s.late)late++;drive+=s.stops.reduce((a,x)=>a+x.leg,0)+s.back;totalN+=s.stops.length;s.stops.forEach(x=>{if(P.done[ds+"|"+x.id])doneN++});return dayCard(ds,s,P)}).join("");
+  let late=0,drive=0,doneN=0,totalN=0,kmT=0,visitT=0,workT=0;
+  const cards=dates.map(ds=>{const s=sched(P.days[ds],ds);if(s.late)late++;const t=dayStats(P.days[ds],ds);drive+=t.drive;kmT+=t.km;visitT+=t.visit;workT+=t.work;totalN+=s.stops.length;s.stops.forEach(x=>{if(P.done[ds+"|"+x.id])doneN++});return dayCard(ds,s,P)}).join("");
   const spare=W.filter(d=>!P.days[d]).length;
   const missing=S.firms.filter(f=>!hasLoc(f)).length;
   head+=`<div class="stats" style="margin-top:12px">
     <div class="stat"><div class="k">Ziyaret</div><div class="v num">${totalN}</div></div>
     <div class="stat"><div class="k">Saha günü</div><div class="v num">${dates.length}</div></div>
     <div class="stat"><div class="k">Yedek gün</div><div class="v num">${spare}</div></div>
-    <div class="stat"><div class="k">Toplam yol</div><div class="v num">${Math.round(drive/60)} sa</div></div>
+    <div class="stat"><div class="k">Toplam mesafe</div><div class="v num">${Math.round(kmT).toLocaleString("tr-TR")} km</div></div>
+    <div class="stat"><div class="k">Yolda</div><div class="v num">${hm(drive)}</div></div>
+    <div class="stat"><div class="k">Firmalarda</div><div class="v num">${hm(visitT)}</div></div>
+    <div class="stat" title="Her gün evden çıkıştan eve dönüşe kadar geçen sürelerin toplamı"><div class="k">Toplam saha süresi</div><div class="v num">${hm(workT)}</div></div>
     <div class="stat"><div class="k">Tamamlanan</div><div class="v num">${doneN}/${totalN}</div></div>
     <div class="stat ${late?"bad":""}"><div class="k">${esc(limitTime())} aşan gün</div><div class="v num">${late}</div></div>
   </div>
@@ -846,7 +862,7 @@ function planView(){
   ${freqWarnings()}
   ${calendar(P)}
   <div class="row" style="margin-top:12px">
-    <span class="hint grow">Yol süreleri mesafeden tahmin edilir, trafik dahil değil. Yeni firmaları havuzdan sürükleyerek ekleyebilir ya da planı yeniden oluşturabilirsiniz.</span>
+    <span class="hint grow">${roadOn()&&!roadMissing().size?"Yol süreleri ve km gerçek araç yolundan (OpenStreetMap) hesaplanır, trafik dahil değil.":"Yol süreleri mesafeden tahmin edilir, trafik dahil değil."} Yeni firmaları havuzdan sürükleyerek ekleyebilir ya da planı yeniden oluşturabilirsiniz.</span>
     <button class="btn" data-act="xlsx">Excel indir</button>
     <button class="btn" data-act="copy">Tabloyu kopyala</button>
     <button class="btn" data-act="print">Yazdır / PDF</button>
@@ -974,7 +990,13 @@ function dayCard(ds,s,P){
   const d=new Date(ds+"T12:00"); const st=S.settings;
   const others=Object.keys(P.days).sort().filter(x=>x!==ds);
   const W=workDays(S.month).filter(x=>!P.days[x]);
-  const opts=[...others.map(x=>`<option value="${x}">${x.slice(8)} ${TRDS[new Date(x+"T12:00").getDay()]}</option>`),...W.map(x=>`<option value="${x}">${x.slice(8)} ${TRDS[new Date(x+"T12:00").getDay()]} (boş)</option>`)].sort().join("");
+  const mvOpts=fid=>{ const L=[...others.map(x=>({x,e:false})),...W.map(x=>({x,e:true}))].sort((a,b)=>a.x.localeCompare(b.x));
+    const lab=o=>{const g=gapFit(fid,o.x,ds);return `${o.x.slice(8)} ${TRDS[new Date(o.x+"T12:00").getDay()]}${o.e?" (boş)":""}${g?(g.ok?` ✓ ${g.n}. gün`:` – ${g.n} gün, aralık dışı`):""}`};
+    const gs=L.map(o=>({o,g:gapFit(fid,o.x,ds)}));
+    if(!gs.some(z=>z.g))return L.map(o=>`<option value="${o.x}">${lab(o)}</option>`).join("");
+    const inn=gs.filter(z=>z.g.ok), out=gs.filter(z=>!z.g.ok); const r=gapRange();
+    return (inn.length?`<optgroup label="${r.lo}–${r.hi} gün aralığında (önerilen)">${inn.map(z=>`<option value="${z.o.x}">${lab(z.o)}</option>`).join("")}</optgroup>`:"")+
+      `<optgroup label="Aralık dışı – yine de taşınabilir">${out.map(z=>`<option value="${z.o.x}">${lab(z.o)}</option>`).join("")}</optgroup>` };
   let tl="";
   const cfg=dayCfg(ds); const tin=(k,v,lbl)=>`<input type="text" inputmode="numeric" maxlength="5" autocomplete="off" class="tin ${cfg.custom&&(P.dayset[ds]||{})[k==="homeLeave"?"officeArrive":k]?"cust":""}" value="${v}" data-act="dset" data-d="${ds}" data-k="${k}" aria-label="${lbl}" title="${lbl} – bu güne özel değiştirmek için dokunun">`;
   if(cfg.direct){
@@ -999,7 +1021,7 @@ function dayCard(ds,s,P){
       ${x.f.extra?"":`<label class="formbtn" title="Bu ziyaretin servis formunu ekleyin (fotoğraf / PDF)"><span data-formcount="${ds}|${x.id}">+ Form</span><input type="file" data-formfile="${x.id}" data-date="${ds}" accept="image/*,application/pdf" multiple hidden></label>`}
       <select class="mv dur ${x.custom?"custom":""}" data-act="vdur" data-d="${ds}" data-f="${x.id}" aria-label="Bu ziyaretin süresi" title="Bu ziyarette harcanacak süre">${durOptions(x.dur,visitLen(x.f))}</select>
       ${(()=>{const nt=(P.notes||{})[ds+"|"+x.id]||"";return `<details class="vn ${nt?"has":""}"><summary>${nt?"Not: "+esc(nt.length>60?nt.slice(0,60)+"…":nt):"+ Not ekle"}</summary><textarea data-act="vnote" data-d="${ds}" data-f="${x.id}" placeholder="Bu ziyarete özel not (ör. yetkili kişi, eksik parça, kapı kodu)" aria-label="${esc(x.f.name)} ziyaret notu">${esc(nt)}</textarea></details>`})()}${x.f.note?`<span class="fnote">Firma notu: ${esc(x.f.note)}</span>`:""}
-      <select class="mv" data-act="move" data-d="${ds}" data-f="${x.id}" aria-label="Başka güne taşı"><option value="">Taşı…</option>${opts}<option value="__del">${x.f.extra?"Sil":"Bu aydan çıkar"}</option></select>${x.f.extra?`<button class="btn small" data-act="near" data-x="${x.id}">Yakındaki müşteriler</button>`:""}
+      <select class="mv" data-act="move" data-d="${ds}" data-f="${x.id}" aria-label="Başka güne taşı"><option value="">Taşı…</option>${mvOpts(x.id)}<option value="__del">${x.f.extra?"Sil":"Bu aydan çıkar"}</option></select>${x.f.extra?`<button class="btn small" data-act="near" data-x="${x.id}">Yakındaki müşteriler</button>`:""}
     </span></span></li>`;
   });
   tl+=`<li class="leg"><span class="t"></span><span class="e">↓ ${s.back} dk yol</span></li>`;
@@ -1009,7 +1031,8 @@ function dayCard(ds,s,P){
     <div class="day-h" style="flex-wrap:wrap"><h3 class="num">${d.getDate()} ${TRM[d.getMonth()]}</h3><span class="wd">${TRD[d.getDay()]}</span><span class="grow"></span>
     ${isLocked(ds)?`<span class="chip amb" title="Bu günün sırasını siz belirlediniz">Sıra elle</span><button class="linkbtn" data-act="autoOrder" data-d="${ds}" style="font-size:12px">en kısa yola göre sırala</button>`:""}
     <select class="mv" data-act="moveDay" data-d="${ds}" aria-label="Bu günü başka güne taşı" style="max-width:150px"><option value="">Günü taşı…</option>${dayMoveOptions(ds,P)}</select>
-    <span class="chip ${s.late?"late":"ok"}" title="Son firmadan çıkış ${fmt(s.lastDep)} · eve varış ${fmt(s.end)}">Çıkış ${fmt(s.lastDep)} · Eve ${fmt(s.end)}</span></div>
+    <span class="chip ${s.late?"late":"ok"}" title="Son firmadan çıkış ${fmt(s.lastDep)} · eve varış ${fmt(s.end)}">Çıkış ${fmt(s.lastDep)} · Eve ${fmt(s.end)}</span>
+    ${(()=>{const t=dayStats(P.days[ds],ds);return `<span class="chip" title="Evden çıkıştan eve dönüşe kadar: ${hm(t.work)} · firmalarda ${hm(t.visit)}">${Math.round(t.km)} km · ${hm(t.drive)} yol</span>`})()}</div>
     <div class="day-b"><ul class="tl">${tl}</ul>${minimap(s)}</div>
     ${daySuggestHtml(ds,s)}
     <div style="padding:0 14px 8px">${directToggle}</div>
@@ -1361,7 +1384,7 @@ async function showShared(){
     <p class="hint" style="text-align:center">Servis Rotası ile hazırlandı · <a href="${location.pathname}#plan">kendi planınızı yapın</a></p>`;
 }
 /* ---------- beta: version, feedback, first-run guide ---------- */
-const APP_VERSION="1.16.0";
+const APP_VERSION="1.17.0";
 document.getElementById("appver").textContent="v"+APP_VERSION;
 function feedbackModal(pre){
   openModal(`<h2 style="font-size:24px">Geri bildirim</h2>
@@ -1540,7 +1563,6 @@ function nearDays(fid,n){
   for(const d of days){
     const cur=P.days[d]||[]; if(cur.includes(fid))continue;
     if(gap&&have.some(h=>Math.abs(daysBetween(h,d))<gap))continue;
-    if(need===1){const w=gapWindow(fid,d);if(w&&(d<w.lo||d>w.hi)&&W.some(x=>x>=w.lo&&x<=w.hi))continue}
     if(cur.length&&!dayOk(cur.concat(fid)))continue;
     const ord=bestOrder(cur.concat(fid),d); const sc=sched(ord,d);
     const over=sc.late?(limitMode()==="home"?sc.end:sc.lastDep)-toMin(sc.limit):0;
@@ -1549,6 +1571,7 @@ function nearDays(fid,n){
       all.push({d,add:drv(sc)-drv(old),km:nk,near:nn?nn.name:"",empty:false,over,score:(drv(sc)-drv(old))+2*nk});
     } else all.push({d,add:drv(sc),km:null,near:"",empty:true,over,score:drv(sc)+90});
   }
+  all.forEach(o=>{o.gap=gapFit(fid,o.d);if(o.gap&&!o.gap.ok)o.score+=1e5});
   const ok=all.filter(o=>!o.over).sort((a,b)=>a.score-b.score);
   const res=[];
   for(const o of ok){ if(res.length>=n)break; if(o.empty&&res.some(r=>r.empty))continue; if(o.empty&&res.some(r=>!r.empty&&r.km<15))continue; res.push(o) }
@@ -1558,7 +1581,7 @@ function nearDays(fid,n){
   if(close&&close.km<Math.min(15,bestKm)){ if(res.length>=n)res.pop(); res.unshift(close) }
   return res;
 }
-function nearLabel(o){return (o.empty?"boş gün":(o.near?`yakında: ${o.near} (${o.km<1?"<1":Math.round(o.km)} km)`:""))+(o.over?` · sınırı ${o.over} dk aşar`:"")}
+function nearLabel(o){return (o.empty?"boş gün":(o.near?`yakında: ${o.near} (${o.km<1?"<1":Math.round(o.km)} km)`:""))+(o.over?` · sınırı ${o.over} dk aşar`:"")+(o.gap?(o.gap.ok?` · ${o.gap.n}. gün ✓`:` · ${o.gap.n} gün – aralık dışı`):"")}
 function addFirmToDay(fid,d,quiet){
   const f=firmById(fid); if(!f)return false; const P=ensurePlan();
   const cur=P.days[d]||[]; if(cur.includes(fid)){if(!quiet)toast(`${f.name} zaten ${d.split("-").reverse().slice(0,2).join(".")} gününde`);return false}
@@ -1568,7 +1591,7 @@ function addFirmToDay(fid,d,quiet){
     let msg=`${f.name} → ${d.split("-").reverse().slice(0,2).join(".")} · eve ${fmt(s.end)}`;
     if(s.late)msg+=` · ${limitWord()} ${limitTime()} sınırını aşıyor!`;
     else if(!f.extra&&have<need)msg+=` · ${need-have} ziyaret daha planlanmalı`;
-    toast(msg);
+    msg+=gapNote(fid,d); toast(msg);
   }
   return true;
 }
@@ -1595,7 +1618,7 @@ function moveStop(from,fid,to){
   if(to!=="__del"){P.days[to]=arrange(to,(P.days[to]||[]).concat(fid),fid); if(wasDone){P.done[to+"|"+fid]=1;if(f&&f.history)f.history=[...new Set(f.history.map(h=>h===from?to:h))].sort()}}
   else if(wasDone&&f&&f.history)f.history=f.history.filter(h=>h!==from);
   save();render();
-  if(to!=="__del"){const s=sched(P.days[to],to);toast(`Taşındı · o gün eve ${fmt(s.end)}${s.late?" – "+limitWord()+" "+limitTime()+" sınırını aşıyor!":""}`)}
+  if(to!=="__del"){const s=sched(P.days[to],to);toast(`Taşındı · o gün eve ${fmt(s.end)}${s.late?" – "+limitWord()+" "+limitTime()+" sınırını aşıyor!":""}${gapNote(fid,to,from)}`)}
   else toast("Plandan çıkarıldı");
 }
 function poolHtml(){
@@ -1652,19 +1675,20 @@ function selbar(){
   const sugO=nearDays(SEL,3); const sug=sugO.map(o=>o.d);
   const lbl=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+TRM[x.getMonth()].slice(0,3)+" "+TRDS[x.getDay()]};
   el.innerHTML=`<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
-    <span><b>${esc(f.name)}</b> · planda ${have.length}/${need} ${have.length?"":"– henüz hiçbir günde yok"}</span>
+    <span><b>${esc(f.name)}</b> · planda ${have.length}/${need} ${have.length?"":"– henüz hiçbir günde yok"}${(()=>{if(need!==1||have.length)return "";const W0=workDays(S.month)[0]||S.month+"-01";const w=gapWindow(SEL,W0);if(!w)return "";const dd=x=>x.split("-").reverse().slice(0,2).join(".");return ` · önceki ziyaret ${dd(w.prev)} → uygun aralık <b>${dd(w.lo)}–${dd(w.hi)}</b> (takvimde çizgili günler aralık dışı, yine de eklenebilir)`})()}</span>
     <div class="sel-days">${have.map(d=>`<span class="dchip in">${lbl(d)}<button data-act="selRemove" data-d="${d}" title="Bu günden çıkar" aria-label="${lbl(d)} gününden çıkar">×</button></span>`).join("")}
       ${sugO.length?`<span style="opacity:.8;font-size:12px">Önerilen:</span>`:""}${sugO.map(o=>`<span class="dchip sug" title="${o.empty?"Boş gün":"Bu günde yakın firma var"} · ek yol ~${o.add} dk">${lbl(o.d)} · ${esc(nearLabel(o))}<button data-act="selAdd" data-d="${o.d}" title="Bu güne ekle" aria-label="${lbl(o.d)} gününe ekle">+</button></span>`).join("")}
       <span style="opacity:.8;font-size:12px">${sugO.length?"":"Sınıra sığan uygun gün yok · "}başka gün için takvime dokunun</span></div></div>
     <button class="btn small" data-act="cancelSel">Bitti</button>`;
 }
 function markSuggestions(){
-  document.querySelectorAll(".cell.sug,.day.sug").forEach(x=>x.classList.remove("sug"));
+  document.querySelectorAll(".cell.sug,.day.sug").forEach(x=>x.classList.remove("sug"));document.querySelectorAll(".gapout,.gapin").forEach(x=>x.classList.remove("gapout","gapin"));
   document.querySelectorAll(".sugtag").forEach(x=>x.remove());
   document.querySelectorAll(".selin").forEach(x=>x.classList.remove("selin"));document.querySelectorAll(".seltag").forEach(x=>x.remove());
   if(!SEL||view!=="plan")return;
   const f=firmById(SEL); if(!f)return;
   for(const d of planDatesOf(SEL)){const c=document.querySelector(`.cell[data-drop="${d}"]`);if(c)c.classList.add("selin");const card=document.getElementById("d-"+d);if(card){card.classList.add("selin");const h=card.querySelector(".day-h .grow");if(h){const t=document.createElement("span");t.className="seltag";t.textContent="Seçili firma bu günde";h.before(t)}}}
+  if(needOf(f)===1&&!planDatesOf(SEL).length)document.querySelectorAll(".cal .cell[data-drop]").forEach(c=>{const x=gapFit(SEL,c.dataset.drop);c.classList.remove("gapout","gapin");if(!x)return;c.classList.add(x.ok?"gapin":"gapout");c.title=x.ok?`Önceki ziyaretten ${x.n} gün sonra – uygun`:`Önceki ziyaretten ${x.n} gün sonra – ${x.g.lo}–${x.g.hi} gün aralığı dışında (yine de eklenebilir)`});
   for(const o of nearDays(SEL,3)){ const d=o.d;
     const c=document.querySelector(`.cell[data-drop="${d}"]`); if(c){c.classList.add("sug");c.title="Önerilen · "+nearLabel(o)}
     const card=document.getElementById("d-"+d); if(card){card.classList.add("sug");const h=card.querySelector(".day-h .grow");if(h){const t=document.createElement("span");t.className="sugtag";t.textContent="Önerilen · "+nearLabel(o);h.before(t)}}
