@@ -513,6 +513,17 @@ function plannedDay(fid){const P=S.plans[S.month];if(!P)return null;return Objec
 const hasLoc=p=>p&&typeof p.lat==="number"&&typeof p.lng==="number";
 const visitLen=f=>(f.visitMin||S.settings.visitMin||120);
 function startPoint(){return S.settings.viaOffice?S.settings.office:S.settings.home}
+/* same-day rule: two firms share a day only if they are close (≤25 km) or one really lies on the way to the other
+   (seen from the start point: similar direction and little extra distance). Straight-line travel estimates alone
+   can make far-apart firms look "on the way", so this check is strict. */
+function brg(a,b){const r=Math.PI/180;return Math.atan2((b.lng-a.lng)*Math.cos(a.lat*r),b.lat-a.lat)/r}
+function pairOk(a,b){ if(!hasLoc(a)||!hasLoc(b))return true; const d=km(a,b); if(d<=25)return true;
+  const O=startPoint(); if(!hasLoc(O))return true; const da=km(O,a), db=km(O,b); const n=da<db?a:b, f=da<db?b:a, dn=Math.min(da,db), df=Math.max(da,db);
+  if(dn<=8)return true;
+  let ang=Math.abs(brg(O,n)-brg(O,f)); if(ang>180)ang=360-ang;
+  return ang<=30&&dn+d-df<=Math.max(10,0.15*df) }
+function dayOk(ids){const fs=ids.map(id=>firmById(id)).filter(f=>f&&hasLoc(f)&&!f.extra);for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++)if(!pairOk(fs[i],fs[j]))return false;return true}
+function dayClash(ids){const fs=ids.map(id=>firmById(id)).filter(f=>f&&hasLoc(f)&&!f.extra);for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++)if(!pairOk(fs[i],fs[j]))return [fs[i],fs[j]];return null}
 const limitMode=()=>S.settings.limitMode==="home"?"home":"leave";
 const limitMin=()=>limitMode()==="home"?toMin(S.settings.homeBy):toMin(S.settings.lastLeave||"17:00");
 const limitTime=()=>limitMode()==="home"?S.settings.homeBy:(S.settings.lastLeave||"17:00");
@@ -604,7 +615,8 @@ function generate(){
     const mask=vs.reduce((a,x)=>band(a,x.mask),ALL); if(!mask)return null;
     const set=vs.reduce((a,x)=>inter(a,x.set),[...Array(nb).keys()]).filter(b=>band(bm[b],mask)); if(!set.length)return null;
     const key=fids.slice().sort().join(",");
-    let base=rc[key]; if(base===undefined){ const ids=bestOrder(fids); const s=sched(ids);
+    let base=rc[key]; if(base===undefined&&fids.length>1&&!dayOk(fids))base=rc[key]=null;
+    if(base===undefined){ const ids=bestOrder(fids); const s=sched(ids);
       const drive=s.stops.reduce((a,x)=>a+x.leg,0)+s.back;
       // detour: extra driving compared with going only to the farthest stop of the day (stops on the way cost little)
       const solo=Math.max(...fids.map(id=>{const f=firmById(id);return tt(O,f)+tt(f,H)}));
@@ -701,7 +713,7 @@ function generate(){
       for(const v of bad){ if(!(days[v.d]||[]).includes(v.id))continue; let best=null;
         const curRest=days[v.d].filter(x=>x!==v.id); const saveSrc=drv(sched(days[v.d],v.d))-(curRest.length?drv(sched(bestOrder(curRest,v.d),v.d)):0);
         for(const d of W){ const o=off(v.w,d); if(o>=v.o||d===v.d)continue; const cur=days[d]||[];
-          const ord=bestOrder(cur.concat(v.id),d), sc=sched(ord,d); if(sc.late)continue;
+          if(cur.length&&!dayOk(cur.concat(v.id)))continue; const ord=bestOrder(cur.concat(v.id),d), sc=sched(ord,d); if(sc.late)continue;
           const add=drv(sc)-(cur.length?drv(sched(cur,d)):0); const c=(o*o-v.o*v.o)*20+add-saveSrc+(cur.length?0:90);
           if(!best||c<best.c)best={d,ord,c} }
         if(best){ days[v.d]=curRest.length?bestOrder(curRest,v.d):null; if(!days[v.d])delete days[v.d]; days[best.d]=best.ord; moved=true }
@@ -782,6 +794,8 @@ function planView(){
     <div class="stat"><div class="k">Tamamlanan</div><div class="v num">${doneN}/${totalN}</div></div>
     <div class="stat ${late?"bad":""}"><div class="k">${esc(limitTime())} aşan gün</div><div class="v num">${late}</div></div>
   </div>
+  ${(()=>{const L=Object.keys(P.days).sort().map(d=>({d,c:dayClash(P.days[d])})).filter(x=>x.c);if(!L.length)return "";const dd=d=>d.split("-").reverse().slice(0,2).join(".");
+    return `<div class="fwarn" role="status" style="margin-top:10px"><div class="it"><span class="grow"><b>${L.length} günde</b> birbirinden uzak ve aynı güzergâhta olmayan firmalar var: ${L.map(x=>`${dd(x.d)} ${esc(x.c[0].name)} + ${esc(x.c[1].name)}`).join(" · ")}. “Planı yeniden oluştur” bunları ayırır; elle düzeltmek isterseniz firmayı “Taşı…” ile başka güne alın.</span></div></div>`})()}
   ${(P.unplaced&&P.unplaced.length)||missing?`<ul class="warnlist" style="margin-top:10px">${(P.unplaced||[]).map(x=>`<li>Sığmadı: ${esc(x)}</li>`).join("")}${missing?`<li>${missing} firmanın konumu yok, plana alınmadı. <a href="#firmalar">Firmalar</a></li>`:""}</ul>`:""}
   ${hoursPanel()}
   ${freqWarnings()}
@@ -860,7 +874,7 @@ function daySuggest(ds,s,n){
   n=n||8; const pts=s.stops.map(x=>x.f).filter(hasLoc); if(!pts.length)return[];
   const route=[s.start||startPoint(),...pts,S.settings.home].filter(hasLoc);
   const inDay=new Set(s.stops.map(x=>x.id));
-  return S.firms.filter(f=>hasLoc(f)&&!isExcluded(f)&&!inDay.has(f.id)).map(f=>{
+  return S.firms.filter(f=>hasLoc(f)&&!isExcluded(f)&&!inDay.has(f.id)&&pts.every(g=>pairOk(f,g))).map(f=>{
       let k=1e9,nn=null;for(const g of pts){const d=km(f,g);if(d<k){k=d;nn=g}}
       let seg=1e9,det=1e9;for(let i=0;i<route.length-1;i++){const a=route[i],b=route[i+1];seg=Math.min(seg,segKm(f,a,b));det=Math.min(det,tt(a,f)+tt(f,b)-tt(a,b))}
       const onRoute=seg<Math.min(k,8)&&seg<=6;
@@ -1299,7 +1313,7 @@ async function showShared(){
     <p class="hint" style="text-align:center">Servis Rotası ile hazırlandı · <a href="${location.pathname}#plan">kendi planınızı yapın</a></p>`;
 }
 /* ---------- beta: version, feedback, first-run guide ---------- */
-const APP_VERSION="1.15.0";
+const APP_VERSION="1.15.1";
 document.getElementById("appver").textContent="v"+APP_VERSION;
 function feedbackModal(pre){
   openModal(`<h2 style="font-size:24px">Geri bildirim</h2>
@@ -1459,7 +1473,7 @@ function suggestDays(fid,count){
   if(fq===1){const w=gapWindow(fid,W[0]);if(w){const In=W.filter(d=>d>=w.lo&&d<=w.hi);if(In.length)W=In}}
   const have=planDatesOf(fid); const out=[];
   const chunks=[];for(let i=0;i<fq;i++)chunks.push(W.slice(Math.round(i*W.length/fq),Math.round((i+1)*W.length/fq)));
-  const costOn=d=>{const cur=P.days[d]||[];if(cur.includes(fid))return null;const ord=bestOrder(cur.concat(fid));const sc=sched(ord,d);if(sc.late)return null;const e=sc.end;return cur.length?e-sched(cur,d).end:600+e};
+  const costOn=d=>{const cur=P.days[d]||[];if(cur.includes(fid))return null;if(cur.length&&!dayOk(cur.concat(fid)))return null;const ord=bestOrder(cur.concat(fid));const sc=sched(ord,d);if(sc.late)return null;const e=sc.end;return cur.length?e-sched(cur,d).end:600+e};
   for(const ch of chunks){ if(out.length>=count)break; if(ch.some(d=>have.includes(d)))continue;
     let best=null; for(const d of ch){const c=costOn(d);if(c!==null&&(!best||c<best.c))best={d,c}} if(best)out.push(best.d) }
   if(out.length<count){ const taken=have.concat(out);
@@ -1479,6 +1493,7 @@ function nearDays(fid,n){
     const cur=P.days[d]||[]; if(cur.includes(fid))continue;
     if(gap&&have.some(h=>Math.abs(daysBetween(h,d))<gap))continue;
     if(need===1){const w=gapWindow(fid,d);if(w&&(d<w.lo||d>w.hi)&&W.some(x=>x>=w.lo&&x<=w.hi))continue}
+    if(cur.length&&!dayOk(cur.concat(fid)))continue;
     const ord=bestOrder(cur.concat(fid),d); const sc=sched(ord,d);
     const over=sc.late?(limitMode()==="home"?sc.end:sc.lastDep)-toMin(sc.limit):0;
     if(cur.length){
@@ -1553,7 +1568,7 @@ function poolHtml(){
 // best day inside a monthly firm's 15–30 day window (same-area day that still fits first)
 function gapFix(fid,from){ const w=gapWindow(fid,from); if(!w)return null; const P=S.plans[S.month]||{days:{}}; const f=firmById(fid);
   const W=workDays(S.month).filter(d=>d>=monthStart(S.month)&&d>=w.lo&&d<=w.hi&&d!==from); let best=null;
-  for(const d of W){const cur=(P.days[d]||[]).filter(x=>x!==fid);const sc=sched(bestOrder(cur.concat(fid),d),d);if(sc.late)continue;
+  for(const d of W){const cur=(P.days[d]||[]).filter(x=>x!==fid);if(cur.length&&!dayOk(cur.concat(fid)))continue;const sc=sched(bestOrder(cur.concat(fid),d),d);if(sc.late)continue;
     const nk=cur.length?Math.min(...cur.map(id=>{const g=firmById(id);return g&&hasLoc(g)?km(f,g):999})):60; const c=nk+(cur.length?0:20);
     if(!best||c<best.c)best={d,c}} return best&&best.d }
 function freqWarnings(){
