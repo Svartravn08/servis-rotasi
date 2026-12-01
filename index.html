@@ -414,8 +414,8 @@ function norm(){if(S.settings){if(!S.settings.lastLeave)S.settings.lastLeave="17
 let storageOk=true;
 function setSync(mode,txt){const el=$("#sync");if(el)el.innerHTML=`<span class="dot ${mode==="ok"?"on":mode==="warn"?"warn":""}"></span><span>${esc(txt)}</span>`}
 function save(){
-  try{localStorage.setItem("servisRotasi.v1",JSON.stringify(S));storageOk=true;syncLabel()}
-  catch(e){storageOk=false;setSync("warn","Kaydedilemedi – depolama dolu ya da kapalı")}
+  try{localStorage.setItem("servisRotasi.v1",JSON.stringify(S));storageOk=true;syncLabel()}catch(e){storageOk=false;setSync("warn","Kaydedilemedi – depolama dolu ya da kapalı");return}
+  try{scheduleRoad()}catch(e){}
 }
 function syncLabel(){
   if(!storageOk)return;
@@ -490,7 +490,46 @@ function useMyLocation(targetId){
 
 /* ---------- travel model ---------- */
 function km(a,b){const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-function tt(a,b){const d=km(a,b)*(S.settings.roadFactor||1.3);if(d<.3)return 5;const sp=d<3?20:d<25?40:d<80?65:80;return Math.ceil((d/sp*60+5)/5)*5}
+/* ---------- real road distances: driving time/km between all points from OpenStreetMap routing (FOSSGIS OSRM) ----------
+   Only coordinates are sent (no firm names). Results are kept on this device; without them the app falls back to an estimate. */
+const ROAD_URL="https://routing.openstreetmap.de/routed-car/table/v1/driving/";
+let ROAD={}; try{ROAD=JSON.parse(localStorage.getItem("servisRotasi.road")||"{}")}catch(e){ROAD={}}
+const pk=p=>(+p.lat).toFixed(5)+","+(+p.lng).toFixed(5);
+function roadOn(){return (S.settings||{}).roadMode!=="off"}
+function road(a,b){ if(!roadOn()||!a||!b)return null; if(pk(a)===pk(b))return [0,0]; return ROAD[pk(a)+"|"+pk(b)]||null }
+function roadKm(a,b){const r=road(a,b);return r?r[1]:km(a,b)*(S.settings.roadFactor||1.3)}
+function ttEst(a,b){const d=km(a,b)*(S.settings.roadFactor||1.3);if(d<.3)return 5;const sp=d<3?20:d<25?40:d<80?65:80;return Math.ceil((d/sp*60+5)/5)*5}
+function tt(a,b){const r=road(a,b);if(!r)return ttEst(a,b);if(r[1]<.3)return 5;return Math.ceil((r[0]*1.1+5)/5)*5}
+function roadPoints(){const L=[];const add=p=>{if(hasLoc(p))L.push(p)};const st=S.settings||{};add(st.home);add(st.office);S.firms.forEach(add);Object.values(S.extras||{}).forEach(add);
+  const seen=new Set();return L.filter(p=>{const k=pk(p);if(seen.has(k))return false;seen.add(k);return true})}
+function roadMissing(pts){pts=pts||roadPoints();const miss=new Set();for(const a of pts)for(const b of pts){if(a!==b&&!ROAD[pk(a)+"|"+pk(b)]){miss.add(pk(a));miss.add(pk(b))}}return miss}
+let ROAD_BUSY=null, ROAD_ERR="", roadTimer=0;
+function scheduleRoad(){ if(!roadOn())return; clearTimeout(roadTimer); roadTimer=setTimeout(()=>{ensureRoad().then(n=>{if(n){render();toast("Gerçek yol mesafeleri güncellendi")}})},1500) }
+function ensureRoad(){
+  if(!roadOn())return Promise.resolve(0); if(ROAD_BUSY)return ROAD_BUSY;
+  const pts=roadPoints(); const miss=roadMissing(pts); if(!miss.size||!navigator.onLine)return Promise.resolve(0);
+  ROAD_BUSY=(async()=>{ let got=0; const CH=45; const chunks=[];for(let i=0;i<pts.length;i+=CH)chunks.push(pts.slice(i,i+CH));
+    try{
+      for(let i=0;i<chunks.length;i++)for(let j=i;j<chunks.length;j++){
+        const A=i===j?chunks[i]:chunks[i].concat(chunks[j]); if(!A.some(p=>miss.has(pk(p))))continue;
+        const url=ROAD_URL+A.map(p=>(+p.lng).toFixed(5)+","+(+p.lat).toFixed(5)).join(";")+"?annotations=duration,distance";
+        const r=await fetch(url); if(!r.ok)throw new Error("HTTP "+r.status); const j2=await r.json(); if(j2.code!=="Ok")throw new Error(j2.code||"hata");
+        for(let x=0;x<A.length;x++)for(let y=0;y<A.length;y++){if(x===y)continue;const du=j2.durations[x][y],di=j2.distances?j2.distances[x][y]:null;
+          if(du==null||di==null)continue; ROAD[pk(A[x])+"|"+pk(A[y])]=[Math.round(du/6)/10,Math.round(di/100)/10]; got++}
+        if(chunks.length>1)await new Promise(ok=>setTimeout(ok,1100));
+      }
+      // forget pairs of points that no longer exist
+      const live=new Set(pts.map(pk)); for(const k in ROAD){const [a,b]=k.split("|");if(!live.has(a)||!live.has(b))delete ROAD[k]}
+      try{localStorage.setItem("servisRotasi.road",JSON.stringify(ROAD))}catch(e){}
+      ROAD_ERR="";
+    }catch(e){ROAD_ERR=String(e.message||e)}
+    ROAD_BUSY=null; return got })();
+  return ROAD_BUSY;
+}
+function roadStatus(){ if(!roadOn())return "Kapalı – tahmini süreler kullanılıyor";
+  const pts=roadPoints(), miss=roadMissing(pts); if(ROAD_BUSY)return "Güncelleniyor…";
+  if(!miss.size)return `Güncel ✓ (${pts.length} nokta arası gerçek araç yolu)`;
+  return `${miss.size} noktanın yol verisi eksik${ROAD_ERR?" – bağlantı hatası ("+ROAD_ERR+")":navigator.onLine?"":" – çevrimdışı"}; bu noktalar için tahmin kullanılıyor`}
 const firmById=id=>S.firms.find(f=>f.id===id)||(S.extras||{})[id];
 const todayStr=()=>ymd(new Date());
 const daysBetween=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
@@ -517,8 +556,14 @@ function startPoint(){return S.settings.viaOffice?S.settings.office:S.settings.h
    (seen from the start point: similar direction and little extra distance). Straight-line travel estimates alone
    can make far-apart firms look "on the way", so this check is strict. */
 function brg(a,b){const r=Math.PI/180;return Math.atan2((b.lng-a.lng)*Math.cos(a.lat*r),b.lat-a.lat)/r}
-function pairOk(a,b){ if(!hasLoc(a)||!hasLoc(b))return true; const d=km(a,b); if(d<=25)return true;
-  const O=startPoint(); if(!hasLoc(O))return true; const da=km(O,a), db=km(O,b); const n=da<db?a:b, f=da<db?b:a, dn=Math.min(da,db), df=Math.max(da,db);
+function pairOk(a,b){ if(!hasLoc(a)||!hasLoc(b))return true;
+  const O=startPoint(); const R=hasLoc(O)&&road(a,b)&&road(b,a)&&road(O,a)&&road(O,b);
+  if(R){ const d=Math.min(road(a,b)[1],road(b,a)[1]); if(d<=30)return true;
+    const da=road(O,a)[1], db=road(O,b)[1], n=da<db?a:b, f=da<db?b:a, dn=Math.min(da,db), df=Math.max(da,db), nf=road(n,f)[1];
+    if(dn<=10)return true; let ang=Math.abs(brg(O,n)-brg(O,f)); if(ang>180)ang=360-ang;
+    return ang<=35&&dn+nf-df<=Math.max(10,0.12*df) }
+  const d=km(a,b); if(d<=25)return true;
+  if(!hasLoc(O))return true; const da=km(O,a), db=km(O,b); const n=da<db?a:b, f=da<db?b:a, dn=Math.min(da,db), df=Math.max(da,db);
   if(dn<=8)return true;
   let ang=Math.abs(brg(O,n)-brg(O,f)); if(ang>180)ang=360-ang;
   return ang<=30&&dn+d-df<=Math.max(10,0.15*df) }
@@ -609,7 +654,7 @@ function generate(){
   // 1) nearest firms are merged first (same area → same day), 2) local search keeps days compact,
   // 3) several randomized runs; the plan with fewest days, least driving and tightest areas wins.
   const O=startPoint(), H=st.home;
-  const kmC={}; const dist=(x,y)=>{const k=x<y?x+"|"+y:y+"|"+x; return kmC[k]??(kmC[k]=km(firmById(x),firmById(y)))};
+  const kmC={}; const dist=(x,y)=>{const k=x<y?x+"|"+y:y+"|"+x; return kmC[k]??(kmC[k]=roadKm(firmById(x),firmById(y)))};
   const rc={};
   const tryRoute=vs=>{ const fids=vs.map(x=>x.fid); if(new Set(fids).size!==fids.length)return null;
     const mask=vs.reduce((a,x)=>band(a,x.mask),ALL); if(!mask)return null;
@@ -1018,14 +1063,17 @@ function settingsView(){
     <div><div class="hint" style="margin-bottom:6px">Ayda bir ziyaret edilen firmalarda, bir önceki ziyaretten sonra</div><div class="row" style="gap:8px">
       <label class="f" for="s-gmin" style="max-width:150px">En az (gün)<input type="number" id="s-gmin" min="1" max="60" value="${gapRange().lo}"></label>
       <label class="f" for="s-gmax" style="max-width:150px">En çok (gün)<input type="number" id="s-gmax" min="1" max="90" value="${gapRange().hi}"></label></div></div>
-    <label class="f" for="s-rf" style="max-width:320px">Yol katsayısı (kuş uçuşu × katsayı)<input type="number" id="s-rf" min="1" max="2" step="0.05" value="${st.roadFactor}"></label>
+    <label class="f" for="s-road" style="max-width:420px">Yol süreleri ve mesafeler<select id="s-road"><option value="on" ${roadOn()?"selected":""}>Gerçek araç yolu (OpenStreetMap) – önerilir</option><option value="off" ${roadOn()?"":"selected"}>Tahmini (kuş uçuşu × katsayı)</option></select></label>
+    <div class="row" style="gap:8px"><span class="hint grow" id="road-st">${esc(roadStatus())}</span><button class="btn small" data-act="roadNow">Şimdi güncelle</button></div>
+    <p class="hint" style="margin:0">Gerçek yol verisi için firma konumları (yalnızca koordinatlar, firma adları değil) OpenStreetMap'in ücretsiz yol tarifi sunucusuna (routing.openstreetmap.de) gönderilir; sonuçlar bu cihazda saklanır ve yalnızca yeni konum eklenince yeniden sorulur. Trafik dahil değildir, sürüş süresine %10 pay ve her durak için 5 dk park payı eklenir.</p>
+    <label class="f" for="s-rf" style="max-width:320px">Yol katsayısı (yalnızca tahmini modda: kuş uçuşu × katsayı)<input type="number" id="s-rf" min="1" max="2" step="0.05" value="${st.roadFactor}"></label>
     <p class="hint" style="margin:0">Süre tahmini: şehir içi ~40 km/s, şehirlerarası 65–80 km/s, her yol için +5 dk park payı. Tahminler kısa geliyorsa katsayıyı artırın. Resmî tatiller otomatik düşülür; dini bayramları ve izinleri takvimden işaretleyin.</p>
     <div class="row"><button class="btn primary" data-act="saveSettings">Kaydet</button></div>
   </section>
   <section class="card" style="display:flex;flex-direction:column;gap:10px">
     <h2 style="font-size:24px">Verileriniz</h2>
     <p class="hint" style="margin:0">Servis Rotası <b>v${APP_VERSION}</b> · deneme sürümü · <button class="linkbtn" data-act="showGuide">tanıtım rehberini tekrar aç</button> · <button class="linkbtn" data-act="feedback">geri bildirim gönder</button></p>
-    <p class="hint" style="margin:0">Firmalarınız ve planlarınız yalnızca bu cihazda saklanır, hiçbir sunucuya gönderilmez. Telefon değiştirir ya da tarayıcı verilerini silerseniz kaybolmaması için ayda bir yedek alın. Yedek dosyasını başka bir cihazda “Yedekten yükle” ile açabilirsiniz.</p>
+    <p class="hint" style="margin:0">Firmalarınız ve planlarınız yalnızca bu cihazda saklanır. Gerçek yol mesafesi için yalnızca konum koordinatları (firma adı olmadan) OpenStreetMap yol tarifi sunucusuna gönderilir. Telefon değiştirir ya da tarayıcı verilerini silerseniz kaybolmaması için ayda bir yedek alın. Yedek dosyasını başka bir cihazda “Yedekten yükle” ile açabilirsiniz.</p>
     ${location.protocol==="file:"?`<p class="hint" style="margin:0;color:var(--amber-ink)"><b>Bilgisayardaki klasörden açtınız.</b> Veriler bu tarayıcıda, bu klasöre bağlı olarak saklanır. Klasörün yerini ya da adını değiştirirseniz veriler görünmez; önce yedek alın, sonra yedekten yükleyin.</p>`:""}
     <p class="hint" style="margin:0">Son yedek: <b>${S.lastBackup?new Date(S.lastBackup).toLocaleDateString("tr-TR"):"hiç alınmadı"}</b></p>
     <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="bk-forms" checked> Servis formlarını (fotoğraf/PDF) da yedeğe ekle <span class="hint" id="bk-size"></span></label>
@@ -1313,7 +1361,7 @@ async function showShared(){
     <p class="hint" style="text-align:center">Servis Rotası ile hazırlandı · <a href="${location.pathname}#plan">kendi planınızı yapın</a></p>`;
 }
 /* ---------- beta: version, feedback, first-run guide ---------- */
-const APP_VERSION="1.15.1";
+const APP_VERSION="1.16.0";
 document.getElementById("appver").textContent="v"+APP_VERSION;
 function feedbackModal(pre){
   openModal(`<h2 style="font-size:24px">Geri bildirim</h2>
@@ -1348,7 +1396,7 @@ function onboard(step){
   const dots=`<div class="steps" role="tablist">${[0,1,2,3].map(i=>`<button class="stepb ${i<=OB?"on":""} ${i===OB?"cur":""}" data-act="obGo" data-s="${i}" ${i>OB_MAX?"disabled":""} title="${i+1}. ${names[i]}" aria-label="${i+1}. adım: ${names[i]}"><i></i><span>${names[i]}</span></button>`).join("")}</div>`;
   if(OB===0)openModal(`${dots}<h2 style="font-size:26px">Servis Rotası'na hoş geldiniz</h2>
     <p style="margin:0">Düzenli ziyaret ettiğiniz firmaları bir kez girin; uygulama ayın planını <b>bölge bölge</b>, mesai saatlerinize göre hazırlasın. Sonra günleri sürükleyerek ya da dokunarak istediğiniz gibi düzenleyin.</p>
-    <ul class="hint" style="margin:0;padding-left:18px"><li>Verileriniz yalnızca bu cihazda saklanır, hiçbir sunucuya gönderilmez.</li><li>İnternet olmadan da çalışır; telefonun ana ekranına eklenebilir.</li><li>Bu bir <b>deneme sürümü</b>: üstteki “Geri bildirim” ile görüşlerinizi iletin.</li></ul>
+    <ul class="hint" style="margin:0;padding-left:18px"><li>Verileriniz yalnızca bu cihazda saklanır. Gerçek araç yolu mesafesi için yalnızca konum koordinatları (firma adı olmadan) OpenStreetMap yol tarifi sunucusuna gönderilir.</li><li>İnternet olmadan da çalışır; telefonun ana ekranına eklenebilir.</li><li>Bu bir <b>deneme sürümü</b>: üstteki “Geri bildirim” ile görüşlerinizi iletin.</li></ul>
     <p class="hint" style="margin:0">Kurulum 3 adım, yaklaşık 2 dakika.</p>
     <div class="row"><button class="btn ghost" data-act="obSkip">Şimdilik örneklerle bak</button><span class="grow"></span><button class="btn primary" data-act="obNext">Başlayalım</button></div>`);
   else if(OB===1)openModal(`${dots}<h2 style="font-size:24px">1. Ev ve ofis konumu</h2>
@@ -1742,13 +1790,17 @@ document.addEventListener("click",async e=>{
   if(a==="pickExclude"){excludeModal();return}
   if(a==="saveExclude"){saveExclude();return}
   if(a==="incAll"||a==="incNone"){document.querySelectorAll(".inc-list li").forEach(li=>{if(li.style.display==="none")return;const c=li.querySelector("[data-inc]:not([disabled])");if(c)c.checked=a==="incAll"});incCount();return}
-  if(a==="gen"){b.disabled=true;b.textContent="Plan hazırlanıyor…";toast("Firmalar bölgelere göre gruplanıyor…");setTimeout(generate,40)}
+  if(a==="gen"){b.disabled=true;b.textContent="Plan hazırlanıyor…";
+    if(roadOn()&&roadMissing().size&&navigator.onLine){toast("Gerçek yol mesafeleri alınıyor…");ensureRoad().then(()=>{toast("Firmalar bölgelere göre gruplanıyor…");setTimeout(generate,40)})}
+    else{toast("Firmalar bölgelere göre gruplanıyor…");setTimeout(generate,40)}}
   else if(a==="clearDemo"){S={...fresh(),demo:false,firms:[],settings:{...fresh().settings,home:{raw:""},office:{raw:""}}};save();location.hash="#ayarlar";render();toast("Örnekler silindi. Önce ev ve ofis konumunu girin.")}
   else if(a==="import")importModal();
   else if(a==="doImport")doImport();
   else if(a==="close")closeModal();
   else if(a==="add")firmModal(null);
   else if(a==="rmHist"){b.remove()}
+  else if(a==="roadNow"){if(!roadOn()){toast("Önce “Gerçek araç yolu”nu seçip kaydedin");return}if(!navigator.onLine){toast("İnternet bağlantısı yok");return}
+    const el=$("#road-st");if(el)el.textContent="Güncelleniyor…";ensureRoad().then(n=>{render();toast(n?"Gerçek yol mesafeleri güncellendi":ROAD_ERR?"Yol verisi alınamadı: "+ROAD_ERR:"Yol verisi zaten güncel")})}
   else if(a==="gapMove"){moveStop(b.dataset.from,b.dataset.f,b.dataset.to)}
   else if(a==="addPerson"){const box=$("#m-people");box.insertAdjacentHTML("beforeend",personRow({}));const ins=box.querySelectorAll(".person");ins[ins.length-1].querySelector("input").focus()}
   else if(a==="rmPerson"){const box=$("#m-people");b.closest(".person").remove();if(!box.querySelector(".person"))box.insertAdjacentHTML("beforeend",personRow({}))}
@@ -1775,7 +1827,7 @@ document.addEventListener("click",async e=>{
     const st=S.settings, ref=hasLoc(st.office)?st.office:{lat:38.42,lng:27.14};
     for(const [id,key] of [["s-office","office"],["s-home","home"]]){const raw=$("#"+id).value.trim();const p=parseLoc(raw,key==="home"&&hasLoc(st.office)?st.office:ref);st[key]=p.err?{raw}:{raw,lat:p.lat,lng:p.lng}}
     st.viaOffice=$("#s-via").checked; st.officeArrive=$("#s-oa").value||"09:00"; st.officeLeave=$("#s-ol").value||"10:00"; st.homeBy=$("#s-hb").value||"18:00"; st.lastLeave=$("#s-ll").value||"17:00"; st.limitMode=(document.querySelector('input[name="s-lm"]:checked')||{}).value||"leave"; if($("#s-maps"))st.mapsApp=$("#s-maps").value;
-    st.visitMin=Math.max(15,+$("#s-vm").value||120); st.roadFactor=Math.min(2,Math.max(1,+$("#s-rf").value||1.3));
+    st.visitMin=Math.max(15,+$("#s-vm").value||120); st.roadFactor=Math.min(2,Math.max(1,+$("#s-rf").value||1.3)); if($("#s-road"))st.roadMode=$("#s-road").value;
     {const a=Math.min(60,Math.max(1,+$("#s-gmin").value||15)),z=Math.min(90,Math.max(a,+$("#s-gmax").value||30));st.gapMin=a;st.gapMax=z}
     st.weekdays=[...document.querySelectorAll("[data-wd]")].filter(x=>x.checked).map(x=>+x.dataset.wd);
     S.demo=false; save(); render();
@@ -1831,6 +1883,7 @@ async function copyTable(){
 }
 
 setView();
+setTimeout(()=>{try{scheduleRoad()}catch(e){}},800);
 if(!SHARED&&!S.onboarded&&(S.demo||!S.firms.length))setTimeout(()=>onboard(0),400);
 </script>
 </body>
