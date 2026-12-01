@@ -1,5 +1,5 @@
 /* Servis Rotası – service worker. Sürümü değiştirince istemciler yeni dosyaları alır. */
-const VERSION = "v1.17.0";
+const VERSION = "v1.17.1";
 const CACHE = "servis-rotasi-" + VERSION;
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
